@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Nokia 6600" />
 
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=2" />
 </head>
 <body>
   <div class="app-root">
@@ -105,12 +105,12 @@
     <div id="modalCard" class="modal-card"></div>
   </div>
 
-  <script src="./storage.js"></script>
-  <script src="./app.js"></script>
+  <script src="./storage.js?v=2"></script>
+  <script src="./app.js?v=2"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=3').then((reg) => reg.update()).catch(() => {});
       });
     }
   </script>
