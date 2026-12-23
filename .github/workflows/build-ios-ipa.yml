@@ -1,10 +1,6 @@
 name: Build iOS IPA (Nokia 6600)
 
 on:
-  push:
-    branches: [ main, master ]
-  pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
     inputs:
       enable_eka2l1:

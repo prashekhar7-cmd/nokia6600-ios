@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Nokia 6600</title>
+
+  <!-- PWA & iOS Home Screen Full-Screen Support -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <meta name="theme-color" content="#1b4a8f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Nokia 6600" />
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-root">
+    <!-- Top Compact Controls -->
+    <div class="top-bar">
+      <button class="pill-btn" onclick="openFilePicker()">+ Import</button>
+      <div id="topStatus" class="top-status">S60v2 · Offline Ready</div>
+      <button class="pill-btn" onclick="openQuickSheet()">Options</button>
+    </div>
+
+    <!-- Authentic Nokia 6600 Egg Body -->
+    <main id="nokiaShell" class="nokia-body shell-pearl" aria-label="Nokia 6600 Emulator">
+      <div class="earpiece-wrap">
+        <div class="earpiece"></div>
+        <div class="brand-label">NOKIA</div>
+      </div>
+
+      <!-- 176×208 TFT LCD Screen -->
+      <div class="screen-frame">
+        <div class="lcd-bezel">
+          <canvas id="lcd" width="176" height="208"></canvas>
+          <div id="lcdGrid" class="lcd-grid-overlay active"></div>
+          <div class="lcd-sheen"></div>
+        </div>
+      </div>
+
+      <!-- Controls (split on landscape) -->
+      <div class="controls-grid">
+        <div class="nav-cluster">
+          <div class="side-cluster">
+            <button data-key="SOFT1" class="nkey k-soft" aria-label="Left soft key">─</button>
+            <div class="pair-row">
+              <button data-key="MENU" class="nkey k-action" aria-label="Menu">⌘</button>
+              <button data-key="CALL" class="nkey k-action k-call" aria-label="Call">✆</button>
+            </div>
+            <button data-key="EDIT" class="nkey k-mini" aria-label="Edit / Compose">✎</button>
+          </div>
+
+          <div id="joystick" class="joy-well" role="group" aria-label="5-way joystick">
+            <span class="joy-arrow" style="top:2px;left:50%;transform:translateX(-50%);">▲</span>
+            <span class="joy-arrow" style="bottom:2px;left:50%;transform:translateX(-50%);">▼</span>
+            <span class="joy-arrow" style="left:2px;top:50%;transform:translateY(-50%);">◀</span>
+            <span class="joy-arrow" style="right:2px;top:50%;transform:translateY(-50%);">▶</span>
+            <div id="joyCap" class="joy-cap"></div>
+          </div>
+
+          <div class="side-cluster">
+            <button data-key="SOFT2" class="nkey k-soft" aria-label="Right soft key">─</button>
+            <div class="pair-row">
+              <button data-key="END" class="nkey k-action k-end" aria-label="End / Home">✕</button>
+              <button data-key="CLEAR" class="nkey k-action" aria-label="Clear">C</button>
+            </div>
+            <button data-key="CAM" class="nkey k-mini" aria-label="Camera">CAM</button>
+          </div>
+        </div>
+
+        <div class="num-keypad">
+          <button data-key="1" class="nkey k-num"><span class="k-main">1</span><span class="k-sub">oo</span></button>
+          <button data-key="2" class="nkey k-num"><span class="k-main">2</span><span class="k-sub">ABC</span></button>
+          <button data-key="3" class="nkey k-num"><span class="k-main">3</span><span class="k-sub">DEF</span></button>
+
+          <button data-key="4" class="nkey k-num"><span class="k-main">4</span><span class="k-sub">GHI</span></button>
+          <button data-key="5" class="nkey k-num"><span class="k-main">5</span><span class="k-sub">JKL</span></button>
+          <button data-key="6" class="nkey k-num"><span class="k-main">6</span><span class="k-sub">MNO</span></button>
+
+          <button data-key="7" class="nkey k-num"><span class="k-main">7</span><span class="k-sub">PQRS</span></button>
+          <button data-key="8" class="nkey k-num"><span class="k-main">8</span><span class="k-sub">TUV</span></button>
+          <button data-key="9" class="nkey k-num"><span class="k-main">9</span><span class="k-sub">WXYZ</span></button>
+
+          <button data-key="STAR" class="nkey k-num"><span class="k-main">*</span><span class="k-sub">+</span></button>
+          <button data-key="0" class="nkey k-num"><span class="k-main">0</span><span class="k-sub">␣</span></button>
+          <button data-key="HASH" class="nkey k-num"><span class="k-main">#</span><span class="k-sub">⇧</span></button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Hidden file input for .jar / .jad / .sis / .app / .blz / ROM dumps -->
+  <input id="fileInput" type="file" multiple accept=".jar,.jad,.sis,.app,.blz,.rom,.rpkg,.bin,.zip,.7z" class="hidden-media" />
+  <!-- Hidden video for live getUserMedia camera bridge -->
+  <video id="camVideo" class="hidden-media" playsinline muted autoplay></video>
+  <!-- Hidden audio player for Voice Recorder playback -->
+  <audio id="recPlayer" class="hidden-media"></audio>
+
+  <!-- Native Mobile-Friendly Modal Sheet -->
+  <div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div id="modalCard" class="modal-card"></div>
+  </div>
+
+  <script src="./storage.js"></script>
+  <script src="./app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "Nokia 6600",
+  "short_name": "Nokia 6600",
+  "description": "Authentic Nokia 6600 (S60v2 / NHL-10) web app with camera, voice recorder, Snake EX, persistent storage, and J2ME package manager.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101624",
+  "theme_color": "#1b4a8f",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
