@@ -1,12 +1,12 @@
-const CACHE_NAME = 'nokia6600-pwa-v13';
+const CACHE_NAME = 'nokia6600-pwa-v14';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=13',
-  './storage.js?v=13',
-  './pkg-parser.js?v=13',
-  './runtime-bridge.js?v=13',
-  './app.js?v=13',
+  './style.css?v=14',
+  './storage.js?v=14',
+  './pkg-parser.js?v=14',
+  './runtime-bridge.js?v=14',
+  './app.js?v=14',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

@@ -584,21 +584,27 @@ function openJarFullById(id) {
   N6600Runtimes.openJarFullscreen(pkg);
 }
 
+function symbianHasDevice() {
+  try { return localStorage.getItem('eka2l1_has_device') === '1'; } catch { return false; }
+}
+
 function openSymbianPackage(id) {
   if (!self.crossOriginIsolated) {
     tryLaunchSymbian();
     return;
   }
   const hash = '#' + encodeURIComponent(id);
+  const ready = symbianHasDevice();
+  const body = ready
+    ? 'Tap <strong>In-Screen</strong> to install &amp; run inside the Nokia 6600 display with the phone keypad &amp; joystick, or <strong>Fullscreen</strong> for more space.'
+    : '<strong>One-time setup:</strong> no Nokia 6600 ROM is installed in this browser yet. Tap <strong>Setup ROM (Fullscreen)</strong> to pick your local <code>.rom</code> once — it saves offline in IndexedDB. After that, use <strong>In-Screen</strong>.';
   openModal(`
     <h2>Open in EKA2L1</h2>
-    <div class="hint-box">
-      Choose <strong>In-Screen</strong> to run inside the Nokia 6600 display with the phone keypad &amp; joystick, or <strong>Fullscreen</strong> for easier ROM/SIS setup.
-    </div>
+    <div class="hint-box">${body}</div>
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal()">Cancel</button>
-      <button class="btn-secondary" onclick="closeModal();window.open('./symbian/index.html${hash}','_blank','noopener')">Fullscreen</button>
-      <button class="btn-primary" onclick="launchSymbianInScreen('${escHtml(id)}')">In-Screen</button>
+      <button class="${ready ? 'btn-secondary' : 'btn-primary'}" onclick="closeModal();window.open('./symbian/index.html${hash}','_blank','noopener')">${ready ? 'Fullscreen' : 'Setup ROM (Fullscreen)'}</button>
+      <button class="${ready ? 'btn-primary' : 'btn-secondary'}" onclick="launchSymbianInScreen('${escHtml(id)}')">In-Screen</button>
     </div>
   `);
 }
@@ -628,16 +634,19 @@ async function tryLaunchSymbian() {
     `);
     return;
   }
+  const ready = symbianHasDevice();
   openModal(`
     <h2>Symbian S60v2 (EKA2L1 WASM)</h2>
     <div class="hint-box">
       <strong>Cross-Origin Isolated ✓</strong> — <code>SharedArrayBuffer</code> is active!<br/><br/>
-      Bring your own legally dumped Nokia 6600 (<code>NHL-10</code>) ROM/RPKG &amp; <code>.sis</code> / <code>.blz</code> files (stored locally in IndexedDB). Choose <strong>In-Screen</strong> to use the Nokia 6600 keypad &amp; joystick.
+      ${ready
+        ? 'Your Symbian device is ready. Tap <strong>In-Screen</strong> to run apps inside the Nokia 6600 display with keypad &amp; joystick.'
+        : 'Bring your own legally dumped Nokia 6600 (<code>NHL-10</code>) <code>.rom</code> once — use <strong>Setup ROM (Fullscreen)</strong> for a roomier picker, then run apps <strong>In-Screen</strong>.'}
     </div>
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal()">Cancel</button>
-      <button class="btn-secondary" onclick="closeModal();window.open('./symbian/index.html','_blank','noopener')">Fullscreen</button>
-      <button class="btn-primary" onclick="launchSymbianInScreen()">In-Screen</button>
+      <button class="${ready ? 'btn-secondary' : 'btn-primary'}" onclick="closeModal();window.open('./symbian/index.html','_blank','noopener')">${ready ? 'Fullscreen' : 'Setup ROM (Fullscreen)'}</button>
+      <button class="${ready ? 'btn-primary' : 'btn-secondary'}" onclick="launchSymbianInScreen()">In-Screen</button>
     </div>
   `);
 }
@@ -1752,7 +1761,7 @@ function render(now) {
     } else if (state.screen === 'ir') {
       drawInfoCard(th, 'Infrared', ['IrDA hardware is not', 'available on modern', 'iPhones or Macs.']);
     } else if (state.screen === 'connmgr') {
-      drawInfoCard(th, 'Conn. mgr.', [`Status: ${navigator.onLine ? 'Online' : 'Offline'}`, 'SW Cache: v13 (COI)', `Isolated: ${self.crossOriginIsolated ? 'YES' : 'Reload'}`]);
+      drawInfoCard(th, 'Conn. mgr.', [`Status: ${navigator.onLine ? 'Online' : 'Offline'}`, 'SW Cache: v14 (COI)', `Isolated: ${self.crossOriginIsolated ? 'YES' : 'Reload'}`]);
     } else if (state.screen === 'sync') {
       drawInfoCard(th, 'Sync', ['Local offline backup', 'available in Options →', 'Backup JSON.']);
     } else if (state.screen === 'services') {
