@@ -433,6 +433,8 @@ function openQuickSheet() {
       <button class="btn-secondary" onclick="closeModal();openApp('appmgr')">App mgr. (${state.packages.length})</button>
       <button class="btn-secondary" onclick="closeModal();openApp('snake')">Snake EX</button>
       <button class="btn-secondary" onclick="closeModal();openFilePicker()">+ Install JAR/SIS</button>
+      <button class="btn-primary" onclick="closeModal();installSampleJar()">Try Test MIDlet</button>
+      <button class="btn-secondary" onclick="tryLaunchSymbian()">Symbian S60v2</button>
       <button class="btn-secondary" onclick="toggleMenuView()">View: ${state.menuView === 'grid' ? 'Grid' : 'List'}</button>
       <button class="btn-secondary" onclick="toggleShell()">Shell: ${state.shell === 'pearl' ? 'Classic' : 'Graphite'}</button>
     </div>
@@ -1703,7 +1705,7 @@ function render(now) {
     } else if (state.screen === 'ir') {
       drawInfoCard(th, 'Infrared', ['IrDA hardware is not', 'available on modern', 'iPhones or Macs.']);
     } else if (state.screen === 'connmgr') {
-      drawInfoCard(th, 'Conn. mgr.', [`Status: ${navigator.onLine ? 'Online' : 'Offline'}`, 'SW Cache: v7 Ready', 'Storage: IndexedDB']);
+      drawInfoCard(th, 'Conn. mgr.', [`Status: ${navigator.onLine ? 'Online' : 'Offline'}`, 'SW Cache: v8 Ready', 'Storage: IndexedDB']);
     } else if (state.screen === 'sync') {
       drawInfoCard(th, 'Sync', ['Local offline backup', 'available in Options →', 'Backup JSON.']);
     } else if (state.screen === 'services') {
