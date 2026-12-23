@@ -34,6 +34,18 @@ jobs:
       - name: Verify Emscripten
         run: emcc --version
 
+      - name: Patch missing standard headers for latest Emscripten
+        working-directory: eka2l1-web
+        run: |
+          python3 - <<'PY'
+          p = "src/emu/common/include/common/watcher.h"
+          s = open(p).read()
+          if "#include <vector>" not in s:
+              s = s.replace("#include <tuple>", "#include <tuple>\n#include <vector>", 1)
+              open(p, "w").write(s)
+              print("Patched", p)
+          PY
+
       - name: Configure EKA2L1 WASM (dyncom interpreter + WASM JIT)
         working-directory: eka2l1-web
         run: |
