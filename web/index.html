@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Nokia 6600" />
 
-  <link rel="stylesheet" href="./style.css?v=5" />
+  <link rel="stylesheet" href="./style.css?v=6" />
 </head>
 <body>
   <div class="app-root">
@@ -23,7 +23,8 @@
     <div class="top-bar">
       <button class="pill-btn" onclick="openFilePicker()">+ Import</button>
       <div id="topStatus" class="top-status">General · Offline</div>
-      <button class="pill-btn" onclick="openQuickSheet()">Options</button>
+      <button id="stopRuntimeBtn" class="pill-btn pill-stop" hidden onclick="stopRuntime()">■ Stop</button>
+      <button id="optionsBtn" class="pill-btn" onclick="openQuickSheet()">Options</button>
     </div>
 
     <!-- Authentic 2003 Nokia 6600 Egg Body (SVG Chassis + Pixel-Aligned 176×208 LCD) -->
@@ -333,6 +334,7 @@
         <!-- Pixel-Aligned Razor-Sharp 3× HiDPI (528×624 for 176×208 logical) TFT LCD -->
         <div class="lcd-slot">
           <canvas id="lcd" width="528" height="624"></canvas>
+          <iframe id="runtimeFrame" class="runtime-frame" hidden allow="autoplay; microphone; camera; fullscreen" title="Nokia 6600 App Runtime"></iframe>
           <div id="lcdGrid" class="lcd-grid-overlay"></div>
           <div class="lcd-sheen"></div>
         </div>
@@ -357,13 +359,14 @@
     <div id="modalCard" class="modal-card"></div>
   </div>
 
-  <script src="./storage.js?v=5"></script>
-  <script src="./pkg-parser.js?v=5"></script>
-  <script src="./app.js?v=5"></script>
+  <script src="./storage.js?v=6"></script>
+  <script src="./pkg-parser.js?v=6"></script>
+  <script src="./runtime-bridge.js?v=6"></script>
+  <script src="./app.js?v=6"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=5').then((reg) => reg.update()).catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=6').then((reg) => reg.update()).catch(() => {});
       });
     }
   </script>

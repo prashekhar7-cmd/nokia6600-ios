@@ -351,6 +351,9 @@ fileInput.addEventListener('change', async (e) => {
       blob: f
     };
     await N6600Storage.put('packages', item);
+    if (meta.type === 'J2ME' && f.name.toLowerCase().endsWith('.jar') && typeof N6600Runtimes !== 'undefined') {
+      await N6600Runtimes.saveJarForRunner(f.name, meta.title, meta.vendor, f);
+    }
     state.packages.unshift(item);
   }
   state.appMgrIdx = 0; state.fileIdx = 0;
@@ -507,13 +510,22 @@ async function saveNewNote() {
 }
 
 function openPackageInfoModal(pkg) {
-  const isJava = pkg.type === 'J2ME';
+  const isJava = pkg.type === 'J2ME' && pkg.name.toLowerCase().endsWith('.jar');
   const isEka1 = pkg.type === 'SIS' && String(pkg.compat).includes('EKA1');
+  const isSymbian = ['SIS', 'SISX', 'APP', 'N-GAGE', 'ROM'].includes(pkg.type);
   const note = isJava
-    ? '<strong>Java MIDlet Ready:</strong> Manifest parsed and installed in <code>Extras → Games</code> and <code>App mgr.</code>. Next update plugs in the live <strong>FreeJ2ME-Web / j2me-web</strong> runtime to launch this <code>.JAR</code> right inside the 6600 screen.'
+    ? '<strong>Live J2ME Runtime Ready!</strong> Play directly inside the Nokia 6600 screen using the curved keypad, soft keys, and chrome joystick (supports 2D, 3D M3G, MIDI/WAV/AMR &amp; saves).'
     : isEka1
-      ? '<strong>Authentic Nokia 6600 EKA1 .SIS verified!</strong> Native ARM Symbian execution requires the WebAssembly <code>EKA2L1</code> core (Phase 4).'
-      : 'Stored in virtual MMC (<code>E:\\Packages</code>).';
+      ? '<strong>Authentic Nokia 6600 EKA1 .SIS verified!</strong> Launches via the <code>EKA2L1-WEB</code> Symbian WASM core once built into <code>web/symbian/</code> via GitHub Actions.'
+      : isSymbian
+        ? 'Stored in virtual MMC (<code>E:\\Packages</code>). Requires <code>EKA2L1-WEB</code> WASM core for execution.'
+        : 'Stored in virtual MMC (<code>E:\\Packages</code>).';
+  const actions = isJava
+    ? `<button class="btn-secondary" onclick="openJarFullById('${escHtml(pkg.id)}')">Fullscreen</button>
+       <button class="btn-primary" onclick="launchJarById('${escHtml(pkg.id)}')">▶ Play</button>`
+    : isSymbian
+      ? `<button class="btn-primary" onclick="tryLaunchSymbian()">Launch S60v2</button>`
+      : `<button class="btn-primary" onclick="closeModal()">OK</button>`;
   openModal(`
     <h2>${escHtml(pkg.title || pkg.name)}</h2>
     <div class="hint-box">
@@ -526,11 +538,58 @@ function openPackageInfoModal(pkg) {
     </div>
     <div class="modal-actions">
       <button class="btn-danger" onclick="deletePackageById('${escHtml(pkg.id)}')">Remove</button>
-      <button class="btn-primary" onclick="closeModal()">OK</button>
+      ${actions}
     </div>
   `);
 }
+
+async function launchJarById(id) {
+  const pkg = state.packages.find((p) => p.id === id);
+  if (!pkg || typeof N6600Runtimes === 'undefined') return;
+  closeModal();
+  setTopStatus(`Loading ${(pkg.title || pkg.name).slice(0, 14)}...`);
+  await N6600Runtimes.launchJar(pkg);
+  setTopStatus(`JAVA: ${(pkg.title || pkg.name).slice(0, 14)}`);
+}
+
+function openJarFullById(id) {
+  const pkg = state.packages.find((p) => p.id === id);
+  if (!pkg || typeof N6600Runtimes === 'undefined') return;
+  closeModal();
+  N6600Runtimes.openJarFullscreen(pkg);
+}
+
+async function tryLaunchSymbian() {
+  if (typeof N6600Runtimes === 'undefined') return;
+  const ok = await N6600Runtimes.launchSymbian();
+  if (ok) {
+    closeModal();
+    setTopStatus('Symbian EKA2L1');
+  } else {
+    openModal(`
+      <h2>EKA2L1 WASM Not Bundled Yet</h2>
+      <div class="hint-box">
+        Real Symbian OS 7.0s (<code>.SIS</code> / <code>NHL-10</code> ROM) runs in-browser via <strong>zixing131/EKA2L1-WEB</strong>.<br/><br/>
+        To build it on free GitHub Actions:<br/>
+        1. Open repo <strong>Actions → Build EKA2L1 Symbian WASM</strong><br/>
+        2. Click <strong>Run workflow</strong> (~15 min)<br/>
+        3. Unzip the artifact into <code>web/symbian/</code> and push to deploy!
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary" onclick="closeModal()">Got it</button>
+      </div>
+    `);
+  }
+}
+
+function stopRuntime() {
+  if (typeof N6600Runtimes !== 'undefined') N6600Runtimes.stop();
+  setTopStatus(`${state.profile} · ${state.packages.length} installed`);
+}
+
 async function deletePackageById(id) {
+  const pkg = state.packages.find((p) => p.id === id);
+  if (pkg && typeof N6600Runtimes !== 'undefined') await N6600Runtimes.removeJarFromRunner(pkg.name);
   await N6600Storage.remove('packages', id);
   state.packages = state.packages.filter((p) => p.id !== id);
   state.appMgrIdx = Math.max(0, Math.min(state.appMgrIdx, state.packages.length - 1));
@@ -879,13 +938,30 @@ async function handleKey(key) {
 }
 
 // ---------- Event Binding ----------
+function runtimeActive() {
+  return typeof N6600Runtimes !== 'undefined' && N6600Runtimes.isActive();
+}
+
 document.querySelectorAll('[data-key]').forEach((btn) => {
+  const key = btn.dataset.key;
+  let active = false;
   btn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    active = true;
     btn.classList.add('pressed');
-    handleKey(btn.dataset.key);
+    if (runtimeActive()) {
+      playClick();
+      N6600Runtimes.sendKey(key, true);
+    } else {
+      handleKey(key);
+    }
   });
-  const rel = () => btn.classList.remove('pressed');
+  const rel = () => {
+    if (!active) return;
+    active = false;
+    btn.classList.remove('pressed');
+    if (runtimeActive()) N6600Runtimes.sendKey(key, false);
+  };
   btn.addEventListener('pointerup', rel);
   btn.addEventListener('pointerleave', rel);
   btn.addEventListener('pointercancel', rel);
@@ -902,19 +978,47 @@ function joyFromEvent(e) {
   if (dist > 9) {
     joyMoved = true;
     const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'RIGHT' : 'LEFT') : (dy > 0 ? 'DOWN' : 'UP');
-    if (dir !== joyLastDir) { joyLastDir = dir; handleKey(dir); }
+    if (dir !== joyLastDir) {
+      if (runtimeActive() && joyLastDir) N6600Runtimes.sendKey(joyLastDir, false);
+      joyLastDir = dir;
+      if (runtimeActive()) { playClick(); N6600Runtimes.sendKey(dir, true); }
+      else handleKey(dir);
+    }
   }
 }
 joy.addEventListener('pointerdown', (e) => { e.preventDefault(); joy.setPointerCapture(e.pointerId); joyActive = true; joyLastDir = null; joyMoved = false; joyFromEvent(e); });
 joy.addEventListener('pointermove', (e) => { if (joyActive) joyFromEvent(e); });
-const joyRelease = () => { if (!joyActive) return; joyActive = false; joyCap.style.transform = 'translate(0,0)'; if (!joyMoved) handleKey('OK'); joyLastDir = null; };
+const joyRelease = () => {
+  if (!joyActive) return;
+  joyActive = false;
+  joyCap.style.transform = 'translate(0,0)';
+  if (runtimeActive()) {
+    if (joyLastDir) N6600Runtimes.sendKey(joyLastDir, false);
+    else if (!joyMoved) {
+      playClick();
+      N6600Runtimes.sendKey('OK', true);
+      setTimeout(() => N6600Runtimes.sendKey('OK', false), 80);
+    }
+  } else if (!joyMoved) {
+    handleKey('OK');
+  }
+  joyLastDir = null;
+};
 joy.addEventListener('pointerup', joyRelease); joy.addEventListener('pointercancel', joyRelease);
 
+const KB_MAP = { ArrowUp:'UP', ArrowDown:'DOWN', ArrowLeft:'LEFT', ArrowRight:'RIGHT', Enter:'OK', ' ':'OK', Escape:'END', Backspace:'CLEAR', m:'MENU', M:'MENU', '[':'SOFT1', ']':'SOFT2', '*':'STAR', '#':'HASH' };
 window.addEventListener('keydown', (e) => {
   if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
-  const map = { ArrowUp:'UP', ArrowDown:'DOWN', ArrowLeft:'LEFT', ArrowRight:'RIGHT', Enter:'OK', ' ':'OK', Escape:'END', Backspace:'CLEAR', m:'MENU', M:'MENU', '[':'SOFT1', ']':'SOFT2', '*':'STAR', '#':'HASH' };
-  if (map[e.key]) { e.preventDefault(); handleKey(map[e.key]); }
-  else if (/^[0-9]$/.test(e.key)) { e.preventDefault(); handleKey(e.key); }
+  const k = KB_MAP[e.key] || (/^[0-9]$/.test(e.key) ? e.key : null);
+  if (!k) return;
+  e.preventDefault();
+  if (runtimeActive()) N6600Runtimes.sendKey(k, true);
+  else handleKey(k);
+});
+window.addEventListener('keyup', (e) => {
+  if (!runtimeActive()) return;
+  const k = KB_MAP[e.key] || (/^[0-9]$/.test(e.key) ? e.key : null);
+  if (k) N6600Runtimes.sendKey(k, false);
 });
 
 let padPrev = {};
@@ -923,7 +1027,12 @@ function pollGamepad() {
   if (!gp) return;
   [[12,'UP'],[13,'DOWN'],[14,'LEFT'],[15,'RIGHT'],[0,'OK'],[1,'SOFT2'],[2,'SOFT1'],[3,'MENU']].forEach(([i, k]) => {
     const p = Boolean(gp.buttons[i]?.pressed);
-    if (p && !padPrev[i]) handleKey(k);
+    if (p && !padPrev[i]) {
+      if (runtimeActive()) N6600Runtimes.sendKey(k, true);
+      else handleKey(k);
+    } else if (!p && padPrev[i] && runtimeActive()) {
+      N6600Runtimes.sendKey(k, false);
+    }
     padPrev[i] = p;
   });
 }

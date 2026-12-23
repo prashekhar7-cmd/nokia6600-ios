@@ -1,0 +1,65 @@
+name: Build EKA2L1 Symbian WASM (S60v2 / N-Gage)
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy_to_pages:
+        description: "Commit built WASM bundle into web/symbian/ for GitHub Pages"
+        required: false
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: read
+
+jobs:
+  build-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout zixing131/EKA2L1-WEB
+        uses: actions/checkout@v4
+        with:
+          repository: zixing131/EKA2L1-WEB
+          path: eka2l1-web
+          submodules: recursive
+
+      - name: Setup Emscripten SDK
+        uses: mymindstorm/setup-emsdk@v13
+        with:
+          version: latest
+
+      - name: Verify Emscripten
+        run: emcc --version
+
+      - name: Configure EKA2L1 WASM (dyncom interpreter + WASM JIT)
+        working-directory: eka2l1-web
+        run: |
+          emcmake cmake -B build_wasm \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCI=ON \
+            -DEKA2L1_BUILD_TOOLS=OFF \
+            -DEKA2L1_BUILD_TESTS=OFF \
+            -DEKA2L1_ENABLE_SCRIPTING_ABILITY=OFF \
+            -DEKA2L1_BUILD_VULKAN_BACKEND=OFF \
+            -DEKA2L1_ENABLE_DISCORD_RICH_PRESENCE=OFF
+
+      - name: Build EKA2L1 WASM
+        working-directory: eka2l1-web
+        run: cmake --build build_wasm --config Release --parallel $(nproc)
+
+      - name: Package WASM output
+        run: |
+          mkdir -p symbian-wasm
+          cp -r eka2l1-web/build_wasm/bin/* symbian-wasm/ 2>/dev/null || true
+          cp -r eka2l1-web/src/emu/web/pages/* symbian-wasm/ 2>/dev/null || true
+          ls -lh symbian-wasm/
+
+      - name: Upload EKA2L1 WASM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: eka2l1-symbian-wasm
+          path: symbian-wasm/
+          retention-days: 30
