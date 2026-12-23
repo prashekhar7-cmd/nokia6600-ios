@@ -67,7 +67,7 @@ final class EmulatorController: ObservableObject {
         case .symbian:
             frameScratch.withUnsafeMutableBytes { raw in
                 if let ptr = raw.baseAddress?.assumingMemoryBound(to: UInt8.self) {
-                    symbianBridge.copyRGBAFramebuffer(to: ptr, byteCount: raw.count)
+                    symbianBridge.copyRGBAFramebuffer(to: ptr, byteCount: UInt(raw.count))
                 }
             }
             return frameScratch
@@ -79,9 +79,12 @@ final class EmulatorController: ObservableObject {
     func launchPackage(_ pkg: InstalledPackage) {
         activeCore = pkg.type.recommendedCore
         if activeCore == .symbian {
-            var err: NSError?
-            let ok = symbianBridge.installSIS(atPath: pkg.url.path, error: &err)
-            statusMessage = ok ? "Running \(pkg.name)" : (err?.localizedDescription ?? "Failed to launch \(pkg.name)")
+            do {
+                try symbianBridge.installSIS(atPath: pkg.url.path)
+                statusMessage = "Running \(pkg.name)"
+            } catch {
+                statusMessage = error.localizedDescription
+            }
         } else {
             j2meCore.start(storageRoot: storage.rootURL, useJIT: false)
             switch j2meCore.installPackage(at: pkg.url) {
