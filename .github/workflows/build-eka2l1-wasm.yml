@@ -49,6 +49,16 @@ jobs:
           ensure_include("src/emu/common/include/common/watcher.h", "#include <tuple>", "vector")
           ensure_include("src/emu/common/include/common/container.h", "#pragma once", "type_traits")
           ensure_include("src/emu/cpu/src/12l1r/exclusive_monitor.cpp", "#include <cpu/12l1r/exclusive_monitor.h>", "algorithm")
+
+          # Add const operator== / operator!= to identity_container::iterator (required by latest libc++ std::find_if)
+          cp = "src/emu/common/include/common/container.h"
+          cs = open(cp).read()
+          old_op = "bool operator!=(const iterator &ite) {\n                return ite_ != ite.ite_;\n            }"
+          new_op = "bool operator==(const iterator &ite) const {\n                return ite_ == ite.ite_;\n            }\n\n            bool operator!=(const iterator &ite) const {\n                return ite_ != ite.ite_;\n            }"
+          if old_op in cs:
+              cs = cs.replace(old_op, new_op, 1)
+              open(cp, "w").write(cs)
+              print("Patched", cp, "iterator operator==/!=")
           PY
 
       - name: Configure EKA2L1 WASM (dyncom interpreter + WASM JIT)
