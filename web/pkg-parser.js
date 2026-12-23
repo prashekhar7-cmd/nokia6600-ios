@@ -45,6 +45,10 @@ const N6600PkgParser = (() => {
       const fileName = dec.decode(bytes.subarray(nameStart, nameEnd));
 
       if (fileName.toLowerCase() === targetNameLower) {
+        if (compSize === 0 && (view.getUint16(offset + 6, true) & 0x08)) {
+          // Data descriptor present: local header has compSize=0, fall back to Central Directory
+          break;
+        }
         const comp = bytes.subarray(dataStart, dataStart + compSize);
         if (method === 0) return comp;
         if (method === 8) return await inflateRaw(comp);
@@ -62,8 +66,10 @@ const N6600PkgParser = (() => {
 
   // Also scan ZIP Central Directory when local headers have data descriptors (common in JARs!)
   async function readZipEntryViaCD(arrayBuffer, targetNameLower) {
-    const direct = await readZipEntry(arrayBuffer, targetNameLower);
-    if (direct) return direct;
+    try {
+      const direct = await readZipEntry(arrayBuffer, targetNameLower);
+      if (direct) return direct;
+    } catch {}
 
     const view = new DataView(arrayBuffer);
     const bytes = new Uint8Array(arrayBuffer);

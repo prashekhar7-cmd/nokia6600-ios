@@ -20,6 +20,7 @@ xcuserdata/
 *.blz
 *.jar
 !web/samples/N6600KeyTest.jar
+!web/j2me/java/*.jar
 *.jad
 ROMs/
 Drives/

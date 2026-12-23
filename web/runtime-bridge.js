@@ -59,6 +59,14 @@ const N6600Runtimes = (() => {
   function isActive() { return active !== null; }
   function getActive() { return active; }
 
+  function setRuntimeChrome(on) {
+    document.body.classList.toggle('runtime-active', on);
+    const stopBtn = document.getElementById('stopRuntimeBtn');
+    const optBtn = document.getElementById('optionsBtn');
+    if (stopBtn) stopBtn.hidden = !on;
+    if (optBtn) optBtn.hidden = on;
+  }
+
   async function launchJar(pkg) {
     if (pkg.blob) {
       await saveJarForRunner(pkg.name, pkg.title, pkg.vendor, pkg.blob);
@@ -69,7 +77,7 @@ const N6600Runtimes = (() => {
     f.src = url;
     f.hidden = false;
     active = 'j2me';
-    document.body.classList.add('runtime-active');
+    setRuntimeChrome(true);
     return true;
   }
 
@@ -98,7 +106,7 @@ const N6600Runtimes = (() => {
     f.src = './symbian/index.html';
     f.hidden = false;
     active = 'symbian';
-    document.body.classList.add('runtime-active');
+    setRuntimeChrome(true);
     return true;
   }
 
@@ -109,7 +117,7 @@ const N6600Runtimes = (() => {
       f.hidden = true;
     }
     active = null;
-    document.body.classList.remove('runtime-active');
+    setRuntimeChrome(false);
   }
 
   function sendKey(key, down, repeat) {
