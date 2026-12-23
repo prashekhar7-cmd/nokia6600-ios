@@ -15,79 +15,331 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Nokia 6600" />
 
-  <link rel="stylesheet" href="./style.css?v=2" />
+  <link rel="stylesheet" href="./style.css?v=4" />
 </head>
 <body>
   <div class="app-root">
     <!-- Top Compact Controls -->
     <div class="top-bar">
       <button class="pill-btn" onclick="openFilePicker()">+ Import</button>
-      <div id="topStatus" class="top-status">S60v2 · Offline Ready</div>
+      <div id="topStatus" class="top-status">General · Offline</div>
       <button class="pill-btn" onclick="openQuickSheet()">Options</button>
     </div>
 
-    <!-- Authentic Nokia 6600 Egg Body -->
-    <main id="nokiaShell" class="nokia-body shell-pearl" aria-label="Nokia 6600 Emulator">
-      <div class="earpiece-wrap">
-        <div class="earpiece"></div>
-        <div class="brand-label">NOKIA</div>
-      </div>
+    <!-- Authentic 2003 Nokia 6600 Egg Body (SVG Chassis + Pixel-Aligned 176×208 LCD) -->
+    <main id="nokiaShell" class="nokia-stage shell-pearl" aria-label="Nokia 6600 Emulator">
+      <div class="chassis-wrap">
+        <svg class="chassis-svg" viewBox="0 0 360 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Nokia 6600 hardware chassis">
+          <defs>
+            <!-- Classic Silver Upper Shell -->
+            <linearGradient id="silverFace" x1="0" y1="0" x2="1" y2="0.15">
+              <stop offset="0%"   stop-color="#9ea2a8" />
+              <stop offset="16%"  stop-color="#e7eaee" />
+              <stop offset="50%"  stop-color="#d8dce1" />
+              <stop offset="84%"  stop-color="#eef0f3" />
+              <stop offset="100%" stop-color="#8b9097" />
+            </linearGradient>
 
-      <!-- 176×208 TFT LCD Screen -->
-      <div class="screen-frame">
-        <div class="lcd-bezel">
+            <!-- Soft silver lower inner tray under screen -->
+            <linearGradient id="silverTray" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#cfd3d9" />
+              <stop offset="55%"  stop-color="#dfe3e8" />
+              <stop offset="100%" stop-color="#bfc4cc" />
+            </linearGradient>
+
+            <!-- Glossy Charcoal Black Wrap-Around Cheek Frame -->
+            <linearGradient id="blackCheek" x1="0" y1="0" x2="1" y2="0.25">
+              <stop offset="0%"   stop-color="#3c4048" />
+              <stop offset="14%"  stop-color="#15171b" />
+              <stop offset="50%"  stop-color="#22252b" />
+              <stop offset="86%"  stop-color="#14161a" />
+              <stop offset="100%" stop-color="#434750" />
+            </linearGradient>
+
+            <!-- Subtle vertical highlight on outer black edge -->
+            <linearGradient id="blackRimHighlight" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#696e78" stop-opacity="0.55" />
+              <stop offset="45%"  stop-color="#262930" stop-opacity="0.15" />
+              <stop offset="100%" stop-color="#5a5f68" stop-opacity="0.45" />
+            </linearGradient>
+
+            <!-- Iconic Pearl-White Curved Keypad Surface -->
+            <linearGradient id="keyWhite" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#f7f9fb" />
+              <stop offset="55%"  stop-color="#e3e7ec" />
+              <stop offset="100%" stop-color="#c9cfd7" />
+            </linearGradient>
+
+            <linearGradient id="keyWhiteSide" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%"   stop-color="#f2f4f7" />
+              <stop offset="65%"  stop-color="#dfe3e8" />
+              <stop offset="100%" stop-color="#c3c9d1" />
+            </linearGradient>
+
+            <!-- Sculpted Joystick Recess Dimple -->
+            <linearGradient id="joyWellGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#9ca1a9" />
+              <stop offset="45%"  stop-color="#d4d8de" />
+              <stop offset="100%" stop-color="#f0f2f5" />
+            </linearGradient>
+
+            <!-- Dark Side Wing Key Surface -->
+            <linearGradient id="wingDark" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%"   stop-color="#1b1e23" />
+              <stop offset="50%"  stop-color="#2d3138" />
+              <stop offset="100%" stop-color="#14161a" />
+            </linearGradient>
+
+            <!-- LCD Outer Metallic Shadow -->
+            <linearGradient id="lcdFrameGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%"   stop-color="#101216" />
+              <stop offset="50%"  stop-color="#1c1f26" />
+              <stop offset="100%" stop-color="#0b0c10" />
+            </linearGradient>
+
+            <filter id="softDrop" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="16" stdDeviation="16" flood-color="#000000" flood-opacity="0.58" />
+            </filter>
+
+            <filter id="keyPressDark">
+              <feColorMatrix type="matrix" values="0.82 0 0 0 0  0 0.82 0 0 0  0 0 0.85 0 0  0 0 0 1 0"/>
+            </filter>
+          </defs>
+
+          <!-- ===== 1. FULL EGG OUTER SILHOUETTE (DARK BACK/LOWER FRAME) ===== -->
+          <path class="shell-outer" filter="url(#softDrop)"
+            d="M180,8
+               C256,8 308,24 328,74
+               C344,116 352,218 351,322
+               C350,432 346,536 330,612
+               C314,682 268,711 180,712
+               C92,711 46,682 30,612
+               C14,536 10,432 9,322
+               C8,218 16,116 32,74
+               C52,24 104,8 180,8 Z"
+            fill="url(#blackCheek)" stroke="url(#blackRimHighlight)" stroke-width="2.5" />
+
+          <!-- Subtle top power button nub -->
+          <path d="M126,11 C132,7 148,7 154,10 L152,14 L128,14 Z" fill="#17191e" />
+
+          <!-- ===== 2. ICONIC UPPER SILVER FACEPLATE (SWEEPING DOWN TO MID-BODY) ===== -->
+          <path class="shell-silver"
+            d="M180,14
+               C252,14 302,30 321,78
+               C335,114 343,194 343,276
+               C343,294 338,314 331,328
+               C325,342 318,370 315,436
+               C306,442 292,450 280,468
+               C270,518 266,574 252,616
+               C236,646 210,656 180,656
+               C150,656 124,646 108,616
+               C94,574 90,518 80,468
+               C68,450 54,442 45,436
+               C42,370 35,342 29,328
+               C22,314 17,294 17,276
+               C17,194 25,114 39,78
+               C58,30 108,14 180,14 Z"
+            fill="url(#silverFace)" stroke="#757a82" stroke-width="1" />
+
+          <!-- Lower silver tray cradling soft keys & joystick -->
+          <path class="shell-tray"
+            d="M44,432
+               C116,448 244,448 316,432
+               C312,482 308,546 292,608
+               C278,654 238,676 180,676
+               C122,676 82,654 68,608
+               C52,546 48,482 44,432 Z"
+            fill="url(#silverTray)" opacity="0.55" />
+
+          <!-- Glossy curved black side cheek trim lines -->
+          <path d="M17,276 C22,308 32,334 38,378 C43,416 44,484 54,548 C64,610 80,654 114,672 C142,684 162,686 180,686 C198,686 218,684 246,672 C280,654 296,610 306,548 C316,484 317,416 322,378 C328,334 338,308 343,276"
+            fill="none" stroke="#14161b" stroke-width="3" opacity="0.55" />
+
+          <!-- ===== 3. SPEAKER GRILLE & NOKIA WORDMARK ===== -->
+          <path d="M144,46 C158,41 202,41 216,46 L213,55 C199,51 161,51 147,55 Z" fill="#23262c" />
+          <circle cx="164" cy="49" r="2.2" fill="#0d0e11" />
+          <circle cx="180" cy="48" r="2.2" fill="#0d0e11" />
+          <circle cx="196" cy="49" r="2.2" fill="#0d0e11" />
+          <text x="180" y="79" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="900" font-size="16" letter-spacing="4" fill="#171d29">NOKIA</text>
+
+          <!-- ===== 4. BLACK LCD BEZEL (EXACT 176:208 WINDOW) ===== -->
+          <path d="M52,102
+                   C122,94 238,94 308,102
+                   C314,103 317,108 317,114
+                   L317,406
+                   C317,414 312,420 304,421
+                   C234,428 126,428 56,421
+                   C48,420 43,414 43,406
+                   L43,114
+                   C43,108 46,103 52,102 Z"
+            fill="url(#lcdFrameGrad)" stroke="#555a63" stroke-width="1.2" />
+
+          <!-- Crisp bright highlight strip around silver inner edge -->
+          <path d="M46,114 L46,406 C46,412 50,416 56,417 C126,424 234,424 304,417 C310,416 314,412 314,406 L314,114"
+            fill="none" stroke="#303540" stroke-width="1" />
+
+          <!-- ===== 5. CURVED SIDE WING KEYS (LEFT: CALL / MENU / EDIT) ===== -->
+          <g class="nkey svg-key" data-key="CALL" role="button" aria-label="Call">
+            <path d="M19,352 L32,374 L38,448 L22,442 C18,412 17,378 19,352 Z"
+              fill="url(#wingDark)" stroke="#4c515b" stroke-width="1" />
+            <path d="M23,368 L30,382 L33,432 L26,428 C23,408 22,386 23,368 Z"
+              fill="#27b552" opacity="0.92" />
+          </g>
+
+          <g class="nkey svg-key" data-key="MENU" role="button" aria-label="Menu">
+            <path d="M22,448 L39,454 L43,522 L27,518 C24,492 22,470 22,448 Z"
+              fill="url(#wingDark)" stroke="#4c515b" stroke-width="1" />
+            <rect x="28" y="476" width="8" height="14" rx="2" fill="none" stroke="#4598ff" stroke-width="1.8" transform="rotate(-3 32 483)" />
+            <circle cx="32" cy="483" r="1.4" fill="#4598ff" />
+          </g>
+
+          <g class="nkey svg-key" data-key="EDIT" role="button" aria-label="Edit / Pencil">
+            <path d="M28,524 L44,528 L52,586 L38,576 C33,558 30,540 28,524 Z"
+              fill="url(#wingDark)" stroke="#4c515b" stroke-width="1" />
+            <path d="M36,547 L42,542 L44,554 L38,559 Z" fill="none" stroke="#c8d0dc" stroke-width="1.5" />
+          </g>
+
+          <!-- ===== 6. CURVED SIDE WING KEYS (RIGHT: END / C / CAM) ===== -->
+          <g class="nkey svg-key" data-key="END" role="button" aria-label="End / Home">
+            <path d="M341,352 L328,374 L322,448 L338,442 C342,412 343,378 341,352 Z"
+              fill="url(#wingDark)" stroke="#4c515b" stroke-width="1" />
+            <path d="M337,368 L330,382 L327,432 L334,428 C337,408 338,386 337,368 Z"
+              fill="#d93838" opacity="0.92" />
+          </g>
+
+          <g class="nkey svg-key" data-key="CLEAR" role="button" aria-label="Clear">
+            <path d="M338,448 L321,454 L317,522 L333,518 C336,492 338,470 338,448 Z"
+              fill="url(#wingDark)" stroke="#4c515b" stroke-width="1" />
+            <text x="328" y="490" text-anchor="middle" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="14" fill="#d9dfe8">c</text>
+          </g>
+
+          <g class="nkey svg-key" data-key="CAM" role="button" aria-label="Camera Shortcut">
+            <path d="M332,524 L316,528 L308,586 L322,576 C327,558 330,540 332,524 Z"
+              fill="url(#wingDark)" stroke="#4c515b" stroke-width="1" />
+            <rect x="315" y="546" width="11" height="8" rx="1.5" fill="none" stroke="#c8d0dc" stroke-width="1.3" />
+            <circle cx="320.5" cy="550" r="2.2" fill="#c8d0dc" />
+          </g>
+
+          <!-- ===== 7. CENTER JOYSTICK DIMPLE ===== -->
+          <path d="M138,445
+                   C162,447 198,447 222,445
+                   L215,512
+                   C195,518 165,518 145,512 Z"
+            fill="url(#joyWellGrad)" stroke="#9da2aa" stroke-width="1" />
+
+          <!-- ===== 8. LEFT & RIGHT SOFT KEYS (WITH ICONIC BLUE DASHES) ===== -->
+          <g class="nkey svg-key" data-key="SOFT1" role="button" aria-label="Left Soft Key">
+            <path d="M51,445
+                     C82,452 110,455 135,456
+                     L143,512
+                     C114,509 80,502 57,492
+                     C52,476 51,460 51,445 Z"
+              fill="url(#keyWhiteSide)" stroke="#7a808a" stroke-width="1.2" />
+            <path d="M84,480 C98,484 114,486 124,487" stroke="#2c6eb8" stroke-width="3.2" stroke-linecap="round" fill="none" />
+          </g>
+
+          <g class="nkey svg-key" data-key="SOFT2" role="button" aria-label="Right Soft Key">
+            <path d="M309,445
+                     C278,452 250,455 225,456
+                     L217,512
+                     C246,509 280,502 303,492
+                     C308,476 309,460 309,445 Z"
+              fill="url(#keyWhiteSide)" stroke="#7a808a" stroke-width="1.2" />
+            <path d="M276,480 C262,484 246,486 236,487" stroke="#2c6eb8" stroke-width="3.2" stroke-linecap="round" fill="none" />
+          </g>
+
+          <!-- ===== 9. ICONIC SMILING 4×3 NUMERIC KEYPAD ===== -->
+          <!-- Row 1: 1 | 2 | 3 -->
+          <g class="nkey svg-key" data-key="1" role="button" aria-label="1">
+            <path d="M57,496 C84,506 112,512 141,515 L142,554 C112,551 85,546 62,535 C59,522 57,509 57,496 Z"
+              fill="url(#keyWhite)" stroke="#787e88" stroke-width="1.2" />
+            <text x="84" y="531" class="svg-num">1</text>
+            <text x="103" y="531" class="svg-sub">oo</text>
+          </g>
+          <g class="nkey svg-key" data-key="2" role="button" aria-label="2">
+            <path d="M144,515 C168,518 192,518 216,515 L215,555 C191,557 169,557 145,555 Z"
+              fill="url(#keyWhite)" stroke="#787e88" stroke-width="1.2" />
+            <text x="163" y="542" class="svg-num">2</text>
+            <text x="181" y="541" class="svg-sub">abc</text>
+          </g>
+          <g class="nkey svg-key" data-key="3" role="button" aria-label="3">
+            <path d="M219,515 C248,512 276,506 303,496 C303,509 301,522 298,535 C275,546 248,551 218,554 Z"
+              fill="url(#keyWhite)" stroke="#787e88" stroke-width="1.2" />
+            <text x="241" y="532" class="svg-sub">def</text>
+            <text x="268" y="531" class="svg-num">3</text>
+          </g>
+
+          <!-- Row 2: 4 | 5 | 6 -->
+          <g class="nkey svg-key" data-key="4" role="button" aria-label="4">
+            <path d="M63,538 C87,549 113,554 142,557 L143,596 C115,593 90,588 70,577 C66,564 64,551 63,538 Z"
+              fill="url(#keyWhite)" stroke="#787e88" stroke-width="1.2" />
+            <text x="89" y="574" class="svg-num">4</text>
+            <text x="108" y="573" class="svg-sub">ghi</text>
+          </g>
+          <g class="nkey svg-key" data-key="5" role="button" aria-label="5">
+            <path d="M145,557 C169,559 191,559 215,557 L214,597 C191,599 169,599 146,597 Z"
+              fill="url(#keyWhite)" stroke="#787e88" stroke-width="1.2" />
+            <text x="163" y="584" class="svg-num">5</text>
+            <text x="183" y="583" class="svg-sub">jkl</text>
+          </g>
+          <g class="nkey svg-key" data-key="6" role="button" aria-label="6">
+            <path d="M218,557 C247,554 273,549 297,538 C296,551 294,564 290,577 C270,588 245,593 217,596 Z"
+              fill="url(#keyWhite)" stroke="#787e88" stroke-width="1.2" />
+            <text x="234" y="574" class="svg-sub">mno</text>
+            <text x="265" y="573" class="svg-num">6</text>
+          </g>
+
+          <!-- Row 3: 7 | 8 | 9 -->
+          <g class="nkey svg-key" data-key="7" role="button" aria-label="7">
+            <path d="M71,580 C92,591 116,596 143,599 L144,638 C120,635 97,629 80,618 C75,606 72,593 71,580 Z"
+              fill="url(#keyWhite)" stroke="#787e88" stroke-width="1.2" />
+            <text x="92" y="615" class="svg-num">7</text>
+            <text x="109" y="615" class="svg-sub">pqrs</text>
+          </g>
+          <g class="nkey svg-key" data-key="8" role="button" aria-label="8">
+            <path d="M146,599 C169,601 191,601 214,599 L213,639 C191,641 169,641 147,639 Z"
+              fill="url(#keyWhite)" stroke="#787e88" stroke-width="1.2" />
+            <text x="161" y="625" class="svg-num">8</text>
+            <text x="180" y="624" class="svg-sub">tuv</text>
+          </g>
+          <g class="nkey svg-key" data-key="9" role="button" aria-label="9">
+            <path d="M217,599 C244,596 268,591 289,580 C288,593 285,606 280,618 C263,629 240,635 216,638 Z"
+              fill="url(#keyWhite)" stroke="#787e88" stroke-width="1.2" />
+            <text x="229" y="616" class="svg-sub">wxyz</text>
+            <text x="262" y="615" class="svg-num">9</text>
+          </g>
+
+          <!-- Row 4: * | 0 | # (arched into bottom egg chin!) -->
+          <g class="nkey svg-key" data-key="STAR" role="button" aria-label="Star">
+            <path d="M82,621 C100,632 121,638 144,640 L145,677 C122,672 103,663 92,649 C86,640 83,631 82,621 Z"
+              fill="url(#keyWhite)" stroke="#787e88" stroke-width="1.2" />
+            <text x="108" y="657" class="svg-num">*</text>
+            <text x="124" y="655" class="svg-sub">+</text>
+          </g>
+          <g class="nkey svg-key" data-key="0" role="button" aria-label="0">
+            <path d="M147,640 C169,642 191,642 213,640 L212,681 C191,683 169,683 148,681 Z"
+              fill="url(#keyWhite)" stroke="#787e88" stroke-width="1.2" />
+            <text x="163" y="667" class="svg-num">0</text>
+            <text x="183" y="666" class="svg-sub" style="fill:#2c6eb8;">⎵</text>
+          </g>
+          <g class="nkey svg-key" data-key="HASH" role="button" aria-label="Hash">
+            <path d="M216,640 C239,638 260,632 278,621 C277,631 274,640 268,649 C257,663 238,672 215,677 Z"
+              fill="url(#keyWhite)" stroke="#787e88" stroke-width="1.2" />
+            <text x="234" y="655" class="svg-sub">⇧</text>
+            <text x="251" y="657" class="svg-num">#</text>
+          </g>
+        </svg>
+
+        <!-- Pixel-Aligned Real 176×208 TFT LCD Canvas inside the SVG black screen frame -->
+        <div class="lcd-slot">
           <canvas id="lcd" width="176" height="208"></canvas>
           <div id="lcdGrid" class="lcd-grid-overlay active"></div>
           <div class="lcd-sheen"></div>
         </div>
-      </div>
 
-      <!-- Controls (split on landscape) -->
-      <div class="controls-grid">
-        <div class="nav-cluster">
-          <div class="side-cluster">
-            <button data-key="SOFT1" class="nkey k-soft" aria-label="Left soft key">─</button>
-            <div class="pair-row">
-              <button data-key="MENU" class="nkey k-action" aria-label="Menu">⌘</button>
-              <button data-key="CALL" class="nkey k-action k-call" aria-label="Call">✆</button>
-            </div>
-            <button data-key="EDIT" class="nkey k-mini" aria-label="Edit / Compose">✎</button>
-          </div>
-
-          <div id="joystick" class="joy-well" role="group" aria-label="5-way joystick">
-            <span class="joy-arrow" style="top:2px;left:50%;transform:translateX(-50%);">▲</span>
-            <span class="joy-arrow" style="bottom:2px;left:50%;transform:translateX(-50%);">▼</span>
-            <span class="joy-arrow" style="left:2px;top:50%;transform:translateY(-50%);">◀</span>
-            <span class="joy-arrow" style="right:2px;top:50%;transform:translateY(-50%);">▶</span>
-            <div id="joyCap" class="joy-cap"></div>
-          </div>
-
-          <div class="side-cluster">
-            <button data-key="SOFT2" class="nkey k-soft" aria-label="Right soft key">─</button>
-            <div class="pair-row">
-              <button data-key="END" class="nkey k-action k-end" aria-label="End / Home">✕</button>
-              <button data-key="CLEAR" class="nkey k-action" aria-label="Clear">C</button>
-            </div>
-            <button data-key="CAM" class="nkey k-mini" aria-label="Camera">CAM</button>
-          </div>
-        </div>
-
-        <div class="num-keypad">
-          <button data-key="1" class="nkey k-num"><span class="k-main">1</span><span class="k-sub">oo</span></button>
-          <button data-key="2" class="nkey k-num"><span class="k-main">2</span><span class="k-sub">ABC</span></button>
-          <button data-key="3" class="nkey k-num"><span class="k-main">3</span><span class="k-sub">DEF</span></button>
-
-          <button data-key="4" class="nkey k-num"><span class="k-main">4</span><span class="k-sub">GHI</span></button>
-          <button data-key="5" class="nkey k-num"><span class="k-main">5</span><span class="k-sub">JKL</span></button>
-          <button data-key="6" class="nkey k-num"><span class="k-main">6</span><span class="k-sub">MNO</span></button>
-
-          <button data-key="7" class="nkey k-num"><span class="k-main">7</span><span class="k-sub">PQRS</span></button>
-          <button data-key="8" class="nkey k-num"><span class="k-main">8</span><span class="k-sub">TUV</span></button>
-          <button data-key="9" class="nkey k-num"><span class="k-main">9</span><span class="k-sub">WXYZ</span></button>
-
-          <button data-key="STAR" class="nkey k-num"><span class="k-main">*</span><span class="k-sub">+</span></button>
-          <button data-key="0" class="nkey k-num"><span class="k-main">0</span><span class="k-sub">␣</span></button>
-          <button data-key="HASH" class="nkey k-num"><span class="k-main">#</span><span class="k-sub">⇧</span></button>
+        <!-- Draggable / Clickable Real 5-Way Chrome Pebble Joystick -->
+        <div id="joystick" class="joy-slot" role="group" aria-label="5-way joystick">
+          <div id="joyCap" class="joy-pebble"></div>
         </div>
       </div>
     </main>
@@ -105,12 +357,12 @@
     <div id="modalCard" class="modal-card"></div>
   </div>
 
-  <script src="./storage.js?v=2"></script>
-  <script src="./app.js?v=2"></script>
+  <script src="./storage.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=3').then((reg) => reg.update()).catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=4').then((reg) => reg.update()).catch(() => {});
       });
     }
   </script>

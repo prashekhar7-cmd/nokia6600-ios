@@ -5,52 +5,13 @@
   user-select: none;
 }
 
-/* Default Pearl White variables always defined so shell never turns invisible */
-:root, .shell-pearl {
-  --outer-rim: linear-gradient(160deg, #b8b2a8 0%, #6f6b66 48%, #474440 100%);
-  --body-grad: linear-gradient(160deg, #faf7f0 0%, #ebe5da 38%, #d7cfc2 76%, #c1b8a9 100%);
-  --body-border: #8a8378;
-  --body-inner: #191c22;
-  --bezel-silver: linear-gradient(180deg, #f3f1ec 0%, #cfcac1 52%, #a8a298 100%);
-  --key-bg: linear-gradient(180deg, #ffffff 0%, #ece7dd 70%, #dcd5c9 100%);
-  --key-pressed: linear-gradient(180deg, #d5cec2 0%, #bfb8aa 100%);
-  --key-text: #1c222d;
-  --key-sub: #5f6673;
-  --key-border: rgba(88, 82, 74, 0.36);
-  --brand-color: #213458;
-  --earpiece-bg: #232730;
-  --joy-ring: radial-gradient(circle at 50% 45%, #555961 0%, #2b2e35 100%);
-  --joy-cap: radial-gradient(circle at 34% 28%, #ffffff 0%, #e4dfd6 55%, #999389 100%);
-  --arrow-col: rgba(255, 255, 255, 0.72);
-  --plate-divider: rgba(95, 89, 80, 0.22);
-}
-
-.shell-graphite {
-  --outer-rim: linear-gradient(160deg, #3a3f48 0%, #1c1f26 52%, #111318 100%);
-  --body-grad: linear-gradient(160deg, #5c626d 0%, #3e434d 42%, #2a2e36 80%, #1d2027 100%);
-  --body-border: #0f1116;
-  --body-inner: #0a0c10;
-  --bezel-silver: linear-gradient(180deg, #6e7582 0%, #454b56 55%, #2b3038 100%);
-  --key-bg: linear-gradient(180deg, #515762 0%, #363b44 72%, #282c34 100%);
-  --key-pressed: linear-gradient(180deg, #22262d 0%, #191c22 100%);
-  --key-text: #f2f4f8;
-  --key-sub: #a6aebc;
-  --key-border: rgba(0, 0, 0, 0.50);
-  --brand-color: #dde3ee;
-  --earpiece-bg: #0c0e12;
-  --joy-ring: radial-gradient(circle at 50% 45%, #22262d 0%, #0e1015 100%);
-  --joy-cap: radial-gradient(circle at 34% 28%, #9aa2b0 0%, #505663 58%, #22262e 100%);
-  --arrow-col: rgba(255, 255, 255, 0.65);
-  --plate-divider: rgba(0, 0, 0, 0.35);
-}
-
 html, body {
   margin: 0;
   padding: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 10%, #242c3e 0%, #0e121a 68%, #090b10 100%);
+  background: radial-gradient(circle at 50% 10%, #242c3e 0%, #0f131c 68%, #090b10 100%);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   color: #e9edf5;
   overscroll-behavior: none;
@@ -68,7 +29,7 @@ html, body {
     calc(env(safe-area-inset-right, 0px) + 8px)
     calc(env(safe-area-inset-bottom, 0px) + 8px)
     calc(env(safe-area-inset-left, 0px) + 8px);
-  gap: 8px;
+  gap: 6px;
 }
 
 /* Compact top utility bar */
@@ -80,12 +41,13 @@ html, body {
   justify-content: space-between;
   gap: 8px;
   flex-shrink: 0;
+  z-index: 20;
 }
 
 .pill-btn {
   appearance: none;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.10);
   color: #f0f4fa;
   font-size: 12px;
   font-weight: 600;
@@ -101,86 +63,91 @@ html, body {
 .top-status {
   font-size: 11px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: rgba(232, 238, 250, 0.78);
+  color: rgba(232, 238, 250, 0.80);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* Authentic 2003 Nokia 6600 Egg Silhouette */
-.nokia-body {
-  position: relative;
-  background: var(--body-grad);
-  border: 6px solid #76726d;
-  border-color: rgba(120, 114, 106, 0.65);
-  border-radius: 62px 62px 92px 92px / 70px 70px 112px 112px;
-  box-shadow:
-    0 28px 56px rgba(0, 0, 0, 0.52),
-    0 0 0 2px rgba(32, 34, 40, 0.85),
-    inset 0 3px 8px rgba(255, 255, 255, 0.78),
-    inset 0 -14px 24px rgba(0, 0, 0, 0.22);
-  width: min(calc(100vw - 18px), 372px);
-  padding: 14px 20px 26px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  transition: background 0.22s ease, border-color 0.22s ease;
-}
-
-.earpiece-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  flex-shrink: 0;
-}
-
-.earpiece {
-  width: 64px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--earpiece-bg);
-  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.55);
-}
-
-.brand-label {
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 0.34em;
-  color: var(--brand-color);
-  line-height: 1;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
-/* Silver Screen Surround — strictly preserves 176:208 portrait TFT LCD! */
-.screen-frame {
-  background: var(--bezel-silver);
-  border-radius: 22px 22px 16px 16px;
-  padding: 8px;
-  box-shadow:
-    inset 0 2px 4px rgba(255, 255, 255, 0.65),
-    inset 0 -2px 5px rgba(0, 0, 0, 0.28),
-    0 2px 6px rgba(0, 0, 0, 0.18);
+/* Phone Stage — strictly keeps exact 1:2 (360×720) authentic Nokia 6600 egg ratio! */
+.nokia-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
 }
 
-.lcd-bezel {
-  background: var(--body-inner);
-  border-radius: 8px;
-  padding: 5px;
+.chassis-wrap {
   position: relative;
-  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.92);
-  /* Locked 176:208 aspect ratio on EVERY viewport — never squished! */
-  height: clamp(208px, 41dvh, 332px);
-  width: auto;
-  aspect-ratio: 176 / 208;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  height: 100%;
+  max-height: min(calc(100dvh - 52px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)), 820px);
+  max-width: min(calc(100vw - 12px), 410px);
+  aspect-ratio: 360 / 720;
+}
+
+.chassis-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Interactive SVG Keys */
+.svg-key {
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: filter 0.05s ease, transform 0.05s ease;
+}
+.svg-key:hover > path:first-child {
+  filter: brightness(1.04);
+}
+.svg-key.pressed > path:first-child,
+.svg-key:active > path:first-child {
+  filter: brightness(0.84);
+}
+
+.svg-num {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 800;
+  fill: #1b2028;
+  pointer-events: none;
+}
+
+.svg-sub {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  fill: #4f5763;
+  letter-spacing: 0.03em;
+  pointer-events: none;
+}
+
+/* Stealth Graphite Shell Option (darkens silver faceplate & keys) */
+.shell-graphite .shell-silver,
+.shell-graphite .shell-tray {
+  filter: brightness(0.46) contrast(1.08);
+}
+.shell-graphite .svg-key path[fill^="url(#keyWhite"] {
+  filter: brightness(0.40) contrast(1.1);
+}
+.shell-graphite .svg-num { fill: #edf1f7; }
+.shell-graphite .svg-sub { fill: #b4bccb; }
+.shell-graphite text[fill="#171d29"] { fill: #e4e9f2; }
+
+/* Exact Pixel-Aligned 176×208 TFT LCD Slot inside SVG black screen window */
+.lcd-slot {
+  position: absolute;
+  left: 13.9%;
+  top: 14.85%;
+  width: 72.2%;
+  height: 42.6%;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #0d1626;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.85);
 }
 
 #lcd {
@@ -189,18 +156,15 @@ html, body {
   height: 100%;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  border-radius: 3px;
-  background: #0d1626;
 }
 
 .lcd-grid-overlay {
   position: absolute;
-  inset: 5px;
-  border-radius: 3px;
+  inset: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(0, 0, 0, 0.16) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.11) 1px, transparent 1px);
+    linear-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.10) 1px, transparent 1px);
   background-size: 3px 3px;
   opacity: 0;
   transition: opacity 0.15s ease;
@@ -209,133 +173,38 @@ html, body {
 
 .lcd-sheen {
   position: absolute;
-  inset: 5px;
-  border-radius: 3px;
+  inset: 0;
   pointer-events: none;
-  background: linear-gradient(128deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 34%, transparent 35%);
+  background: linear-gradient(128deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.03) 34%, transparent 35%);
 }
 
-/* Control Cluster */
-.controls-grid {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.nav-cluster {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 8px;
-  padding-top: 2px;
-}
-
-.side-cluster {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.pair-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5px;
-}
-
-/* Numeric Keypad with iconic arched Nokia 6600 bottom curve */
-.num-keypad {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px 6px;
-  padding: 5px;
-  border-radius: 16px 16px 42px 42px;
-  background: var(--plate-divider);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.22);
-}
-
-/* Tactile Keys */
-.nkey {
-  appearance: none;
-  background: var(--key-bg);
-  color: var(--key-text);
-  border: 1px solid var(--key-border);
-  box-shadow:
-    0 2px 3px rgba(0, 0, 0, 0.22),
-    inset 0 1px 1px rgba(255, 255, 255, 0.72);
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-  touch-action: manipulation;
-  font-family: inherit;
-  transition: transform 0.05s ease, box-shadow 0.05s ease;
-  padding: 0;
-}
-.nkey:active, .nkey.pressed {
-  background: var(--key-pressed);
-  transform: translateY(1.5px) scale(0.975);
-  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28);
-}
-
-.k-soft { height: 28px; border-radius: 999px; font-size: 13px; font-weight: 800; }
-.k-action { height: 32px; border-radius: 9px; font-size: 13px; font-weight: 700; }
-.k-mini { height: 24px; border-radius: 8px; font-size: 10px; font-weight: 800; letter-spacing: 0.04em; }
-.k-num { height: clamp(36px, 5.4dvh, 46px); border-radius: 11px; }
-/* Iconic tapered Nokia 6600 bottom corner keys (* and #) */
-.num-keypad button[data-key="STAR"] { border-radius: 11px 11px 11px 32px; }
-.num-keypad button[data-key="HASH"] { border-radius: 11px 11px 32px 11px; }
-.num-keypad button[data-key="0"]    { border-radius: 11px 11px 16px 16px; }
-.num-keypad button[data-key="1"]    { border-radius: 14px 11px 11px 11px; }
-.num-keypad button[data-key="3"]    { border-radius: 11px 14px 11px 11px; }
-
-.k-main { font-size: 16px; font-weight: 700; }
-.k-sub { font-size: 8.5px; font-weight: 700; color: var(--key-sub); letter-spacing: 0.07em; margin-top: 2px; }
-.k-call { color: #168a46; }
-.k-end { color: #c72f2f; }
-
-/* Iconic Nokia 6600 5-Way Chrome Joystick */
-.joy-well {
-  width: 68px;
-  height: 68px;
+/* Iconic Chrome Pebble 5-Way Joystick inside center sculpted dimple */
+.joy-slot {
+  position: absolute;
+  left: 41.6%;
+  top: 62.6%;
+  width: 16.8%;
+  height: 8.4%;
   border-radius: 50%;
-  background: var(--joy-ring);
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  box-shadow:
-    inset 0 3px 7px rgba(0, 0, 0, 0.52),
-    0 2px 5px rgba(0, 0, 0, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
   touch-action: none;
   cursor: pointer;
 }
 
-.joy-cap {
-  width: 38px;
-  height: 38px;
+.joy-pebble {
+  width: 72%;
+  height: 72%;
   border-radius: 50%;
-  background: var(--joy-cap);
+  background: radial-gradient(circle at 36% 32%, #ffffff 0%, #c6cbd2 28%, #474d56 62%, #0e1014 88%, #8f96a1 100%);
+  border: 2px solid #23262c;
   box-shadow:
-    0 4px 8px rgba(0, 0, 0, 0.44),
-    inset 0 1px 3px rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(0, 0, 0, 0.26);
+    0 3px 7px rgba(0, 0, 0, 0.65),
+    inset 0 2px 3px rgba(255, 255, 255, 0.72),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.65);
   transition: transform 0.08s ease;
   pointer-events: none;
-}
-
-.joy-arrow {
-  position: absolute;
-  color: var(--arrow-col);
-  font-size: 8.5px;
-  pointer-events: none;
-  line-height: 1;
 }
 
 /* Modal Sheet */
@@ -406,42 +275,3 @@ html, body {
 }
 
 .hidden-media { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-
-/* Tall Portrait iPhone 13 Pro Max exact sizing (428×926 pt) */
-@media (max-width: 480px) and (orientation: portrait) {
-  .nokia-body {
-    width: calc(100vw - 14px);
-    padding: 12px 16px 24px;
-    gap: 10px;
-  }
-  .lcd-bezel {
-    width: min(calc(100vw - 74px), 352px);
-    height: auto;
-    max-height: 46dvh;
-  }
-  .k-num { height: 48px; }
-}
-
-/* Landscape Split Game Mode */
-@media (orientation: landscape) and (max-height: 520px) {
-  .top-bar, .earpiece-wrap { display: none; }
-  .nokia-body {
-    width: calc(100vw - 14px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
-    max-width: none;
-    height: calc(100dvh - 12px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    flex-direction: row;
-    border-radius: 30px;
-    padding: 8px 14px;
-    gap: 12px;
-    justify-content: space-between;
-  }
-  .screen-frame { order: 2; height: 100%; padding: 6px; }
-  .lcd-bezel { height: 100%; width: auto; aspect-ratio: 176 / 208; }
-  .controls-grid { display: contents; }
-  .nav-cluster { order: 1; width: 192px; grid-template-columns: 1fr; justify-items: center; gap: 8px; }
-  .num-keypad { order: 3; width: 192px; gap: 5px; border-radius: 16px; }
-  .num-keypad button { border-radius: 10px !important; }
-  .k-num { height: 40px; }
-  .k-sub { display: none; }
-  .side-cluster { width: 100%; }
-}

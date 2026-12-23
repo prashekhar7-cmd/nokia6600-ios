@@ -1,10 +1,10 @@
-const CACHE_NAME = 'nokia6600-pwa-v3';
+const CACHE_NAME = 'nokia6600-pwa-v4';
 const ASSETS = [
   './',
   './index.html',
-  './style.css?v=2',
-  './storage.js?v=2',
-  './app.js?v=2',
+  './style.css?v=4',
+  './storage.js?v=4',
+  './app.js?v=4',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -25,7 +25,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-first with offline cache fallback so updates always appear immediately
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
