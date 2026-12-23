@@ -112,11 +112,11 @@ const N6600Runtimes = (() => {
     document.body.classList.remove('runtime-active');
   }
 
-  function sendKey(key, down) {
+  function sendKey(key, down, repeat) {
     if (!active) return;
     const f = ensureFrame();
     if (!f || !f.contentWindow) return;
-    f.contentWindow.postMessage({ type: 'n6600-key', key, down: Boolean(down) }, '*');
+    f.contentWindow.postMessage({ type: 'n6600-key', key, down: Boolean(down), repeat: Boolean(repeat) }, '*');
   }
 
   return {

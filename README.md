@@ -1,29 +1,32 @@
-# Nokia 6600 Emulator — Web App (PWA) for iPhone 13 Pro Max
+# Nokia 6600 Emulator — Web App (PWA)
 
-Install directly from Safari with **zero sideloading, zero Apple ID, and zero 7-day expiry**.
+Install directly from Safari or Chrome with **zero sideloading, zero Apple ID, and zero 7-day expiry**.
+
+Live URL: https://prashekhar7-cmd.github.io/nokia6600-ios/
 
 ## Install on iPhone 13 Pro Max
-1. Open the deployed GitHub Pages URL in **Safari**: `https://prashekhar7-cmd.github.io/nokia6600-ios/`
+1. Open https://prashekhar7-cmd.github.io/nokia6600-ios/ in **Safari**.
 2. Tap **Share** → **Add to Home Screen** → **Add**.
 3. Launch **Nokia 6600** full-screen from your Home Screen — works offline!
 
-*(First-time GitHub setup: repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.)*
+## What Works Right Now (`web/` — `v7`)
+- **Authentic 2003 Nokia 6600 egg body**: curved two-tone silver/black SVG chassis, side wing keys (`CALL`, `MENU`, `EDIT`, `END`, `c`, `CAM`), trapezoid soft keys, smiling 4×3 arched keypad, and draggable chrome pebble 5-way joystick.
+- **Razor-sharp 3× HiDPI TFT LCD** (`528×624` backing store for exact `176×208` logical pixels) with authentic **Nokia 6600 Classic S60v2 Menu & Folders** (`Tools`, `Extras`, `Connect.`, Grid ↔ List toggle).
+- **Live Java J2ME MIDP 2.0 Runtime (`.jar`)**: embedded `MyHoldFast/j2me-web` runtime (`web/j2me/`) inside the Nokia 6600 screen with M3G 3D WASM, MIDI/WAV/AMR audio, persistent RMS saves, and full keypad/joystick/keyboard forwarding.
+  - Import your own `.jar`/`.jad` files via **+ Import** or **Options → + Install JAR/SIS**.
+  - Or tap **Options → Try Test MIDlet** to load the built-in original `N6600KeyTest.jar` (2.1 KB).
+- **Real Package Parser (`web/pkg-parser.js`)**: inspects `META-INF/MANIFEST.MF` inside `.jar`/`.jad` and parses Symbian `.sis`/`.sisx` headers (`UID1`–`UID3`, language/file counts, EKA1 Nokia 6600 compatibility).
+- **Built-in S60v2 apps (offline IndexedDB)**: Contacts (`tel:`), Messaging (`sms:`), Log, Calendar, Camera (`getUserMedia`), Gallery, Recorder (`MediaRecorder`), RealOne, Snake EX, Notes, Calculator, Converter, Clock & Alarm, Settings, Profiles, Themes, File mgr., App mgr.
 
-## What Works Right Now (`web/`)
-- **Authentic Nokia 6600 shell**: Pearl White / Graphite finish, draggable 5-way joystick, numeric keypad, notch-safe full-screen portrait + split landscape game mode, TFT LCD pixel grid, and Web Audio clicks.
-- **12 built-in S60v2 apps (persisted offline in IndexedDB)**:
-  - **Contacts** (CRUD + iOS `tel:` handoff)
-  - **Messaging** (Inbox + Compose + iOS `sms:` handoff)
-  - **Calendar** (real month browser)
-  - **Camera** (real `getUserMedia` rear/front VGA lens → capture to Gallery!)
-  - **Gallery** (browse, zoom, download, delete real captured photos)
-  - **Recorder** (real `MediaRecorder` voice clips + playback)
-  - **Snake EX** (playable with persistent high score + Gamepad API support)
-  - **Notes**, **Calculator**, **Clock & Alarm**, **Settings** (Shell, Theme, Profile, Grid, Sound)
-  - **File Mgr** (import `.jar`, `.jad`, `.sis`, `.app`, `.blz`, `.rom` into IndexedDB)
-- **Next Phases**:
-  - **Phase 2**: Live **J2ME MIDP 2.0** (`.jar`/`.jad`) runtime via `j2me-web` / `freej2me-web`
-  - **Phase 3**: Extra built-in games (Bounce-style, Ringtone Composer) & full MMC `.zip` backup
-  - **Phase 4**: Experimental **Symbian S60v2** (`EKA2L1`) Emscripten WASM build
+## Symbian S60v2 Native Apps (`.sis` / `.app` / `.blz` / `NHL-10` ROM)
+- Manual GitHub Actions workflow: `.github/workflows/build-eka2l1-wasm.yml` builds `zixing131/EKA2L1-WEB` to WebAssembly (see [`docs/symbian-wasm-guide.md`](docs/symbian-wasm-guide.md)).
+- Once built into `web/symbian/`, **App mgr. → Launch S60v2** launches it inside the Nokia 6600 screen (requires COOP/COEP headers via `coi-serviceworker.js` for `SharedArrayBuffer`/pthreads on GitHub Pages).
 
-> The original native SwiftUI/Metal iOS scaffold is still preserved under `ios/` (manual workflow `build-ios-ipa.yml`).
+## Limitations
+- **No copyrighted firmware or games are bundled** in this repo (bring your own `.jar`, `.sis`, or legally dumped `NHL-10` ROM).
+- Hardware not exposed to browsers/iOS cannot be emulated: Infrared (IrDA), Classic Bluetooth OBEX/RFCOMM, and raw GSM baseband.
+
+## Credits & Licenses
+- Embedded J2ME runtime: [`MyHoldFast/j2me-web`](https://github.com/MyHoldFast/j2me-web) (Apache-2.0, see `web/j2me/LICENSE`).
+- Optional Symbian S60v2 WASM core: [`zixing131/EKA2L1-WEB`](https://github.com/zixing131/EKA2L1-WEB) (AGPL-3.0).
+- Original native SwiftUI/Metal iOS scaffold is preserved under `ios/` (manual workflow `build-ios-ipa.yml`).

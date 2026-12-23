@@ -329,9 +329,8 @@ function playSelectedRecording() {
 
 // ---------- Real JAR / JAD / SIS / BLZ Installer (via N6600PkgParser) ----------
 function openFilePicker() { fileInput.value = ''; fileInput.click(); }
-fileInput.addEventListener('change', async (e) => {
-  const files = Array.from(e.target.files || []);
-  if (!files.length) return;
+async function installPackageFiles(files) {
+  if (!files || !files.length) return;
   setTopStatus('Parsing package...');
   for (const f of files) {
     const meta = (typeof N6600PkgParser !== 'undefined')
@@ -359,6 +358,24 @@ fileInput.addEventListener('change', async (e) => {
   state.appMgrIdx = 0; state.fileIdx = 0;
   openApp('appmgr');
   setTopStatus(`Installed ${files.length} pkg`);
+}
+
+async function installSampleJar() {
+  try {
+    setTopStatus('Loading test JAR...');
+    const resp = await fetch('./samples/N6600KeyTest.jar', { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const blob = await resp.blob();
+    const f = new File([blob], 'N6600KeyTest.jar', { type: 'application/java-archive' });
+    await installPackageFiles([f]);
+  } catch (err) {
+    console.error('Sample JAR load failed:', err);
+    setTopStatus('Sample load failed');
+  }
+}
+
+fileInput.addEventListener('change', async (e) => {
+  await installPackageFiles(Array.from(e.target.files || []));
 });
 
 // ---------- Snake EX ----------
@@ -443,7 +460,7 @@ async function toggleShell() {
 }
 async function toggleGridSetting() {
   state.grid = !state.grid;
-  await N6600Storage.setKV('grid', state.grid);
+  await N6600Storage.setKV('grid_v5', state.grid);
   applyShellUI(); openQuickSheet();
 }
 async function cycleTheme() {
@@ -1012,7 +1029,7 @@ window.addEventListener('keydown', (e) => {
   const k = KB_MAP[e.key] || (/^[0-9]$/.test(e.key) ? e.key : null);
   if (!k) return;
   e.preventDefault();
-  if (runtimeActive()) N6600Runtimes.sendKey(k, true);
+  if (runtimeActive()) N6600Runtimes.sendKey(k, true, e.repeat);
   else handleKey(k);
 });
 window.addEventListener('keyup', (e) => {
@@ -1686,7 +1703,7 @@ function render(now) {
     } else if (state.screen === 'ir') {
       drawInfoCard(th, 'Infrared', ['IrDA hardware is not', 'available on modern', 'iPhones or Macs.']);
     } else if (state.screen === 'connmgr') {
-      drawInfoCard(th, 'Conn. mgr.', [`Status: ${navigator.onLine ? 'Online' : 'Offline'}`, 'SW Cache: v5 Ready', 'Storage: IndexedDB']);
+      drawInfoCard(th, 'Conn. mgr.', [`Status: ${navigator.onLine ? 'Online' : 'Offline'}`, 'SW Cache: v7 Ready', 'Storage: IndexedDB']);
     } else if (state.screen === 'sync') {
       drawInfoCard(th, 'Sync', ['Local offline backup', 'available in Options →', 'Backup JSON.']);
     } else if (state.screen === 'services') {

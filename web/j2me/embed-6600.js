@@ -37,6 +37,7 @@
     var evt = new KeyboardEvent(type, {
       key: key,
       code: CODE_MAP[msg.key] || '',
+      repeat: Boolean(msg.repeat),
       bubbles: true,
       cancelable: true
     });
