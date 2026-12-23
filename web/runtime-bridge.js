@@ -68,8 +68,8 @@ const N6600Runtimes = (() => {
   }
 
   function jarScreen(pkg) {
-    const match = pkg.name.match(/(?:^|[^0-9])([0-9]{2,3})[xX]([0-9]{2,3})(?![0-9])/);
-    return match ? match[1] + "x" + match[2] : "176x208";
+    const match = (pkg.name || '').match(/(?:^|[^0-9])([0-9]{2,3})[xX]([0-9]{2,3})(?![0-9])/);
+    return match ? match[1] + 'x' + match[2] : 'auto';
   }
 
   async function launchJar(pkg) {
@@ -103,12 +103,13 @@ const N6600Runtimes = (() => {
     }
   }
 
-  async function launchSymbian() {
+  async function launchSymbian(pkgId) {
     const ok = await checkSymbianAvailable();
     if (!ok) return false;
     const f = ensureFrame();
     if (!f) return false;
-    f.src = './symbian/index.html';
+    const hash = pkgId ? '#' + encodeURIComponent(pkgId) : '';
+    f.src = './symbian/index.html?embed=1' + hash;
     f.hidden = false;
     active = 'symbian';
     setRuntimeChrome(true);

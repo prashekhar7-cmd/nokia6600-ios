@@ -270,13 +270,15 @@
         pumpIcons();
     };
 
+    var embedSuffix = (new URLSearchParams(location.search).get('embed') === '1') ? '&embed=1' : '';
+
     function playApp(app) {
-        var extra = app.j2me ? '&j2me=1' : '';
+        var extra = (app.j2me ? '&j2me=1' : '') + embedSuffix;
         location.href = 'run.html?uid=' + app.uid + '&name=' + encodeURIComponent(app.name || '') + extra;
     }
 
     window.openPhoneMode = function () {
-        location.href = 'run.html?phone=1&name=' + encodeURIComponent(EKA2L1.t('phone.title'));
+        location.href = 'run.html?phone=1&name=' + encodeURIComponent(EKA2L1.t('phone.title')) + embedSuffix;
     };
 
     function refreshApps() {
@@ -596,7 +598,9 @@
                 req.onerror = () => reject(req.error);
             });
             if (!pkg || !pkg.blob) throw new Error('Package missing. Import it again in App mgr.');
-            const file = pkg.blob;
+            const file = (pkg.blob instanceof File && pkg.blob.name)
+                ? pkg.blob
+                : new File([pkg.blob], pkg.name || 'package.sis', { type: pkg.blob.type || 'application/octet-stream' });
             const firmware = /[.](rom|rpkg)$/i.test(file.name);
             if (!firmware && !/[.]sisx?$/i.test(file.name)) throw new Error('Unsupported file.');
             label.textContent = file.name + (pkg.type === 'SISX' ? ' · Requires a newer device than the 6600.' : '');

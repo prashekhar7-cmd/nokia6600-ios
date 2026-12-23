@@ -300,7 +300,7 @@ var ScreenSetup = (function () {
   function current() {
     if (config.screenMode === "manual") return config.screen;
     if (config.screenMode === "fit") return "";
-    return result && result.best || "240x320";
+    return result && result.best || "176x208";
   }
 
   function apply() {

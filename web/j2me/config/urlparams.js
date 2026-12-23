@@ -18,7 +18,7 @@
     }
   });
   config.screenMode = v.screen === "auto" || v.screen === "fit" ? v.screen : Settings.parse(v.screen) ? "manual" : "auto";
-  config.screen = config.screenMode === "manual" ? v.screen : config.screenMode === "fit" ? "" : "240x320";
+  config.screen = config.screenMode === "manual" ? v.screen : config.screenMode === "fit" ? "" : "176x208";
   config.scale = parseFloat(v.scale) || 1;
   config.keypad = v.keypad | 0;
   config.rotate = v.rotate | 0;

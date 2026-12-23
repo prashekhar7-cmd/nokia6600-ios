@@ -549,7 +549,7 @@ function openPackageInfoModal(pkg) {
     ? `<button class="btn-secondary" onclick="openJarFullById('${escHtml(pkg.id)}')">Fullscreen</button>
        <button class="btn-primary" onclick="launchJarById('${escHtml(pkg.id)}')">▶ Play</button>`
     : isSymbian
-      ? `<button class="btn-primary" onclick="openSymbianPackage('${pkg.id}')">Open in EKA2L1</button>`
+      ? `<button class="btn-primary" onclick="openSymbianPackage('${escHtml(pkg.id)}')">Open in EKA2L1</button>`
       : `<button class="btn-primary" onclick="closeModal()">OK</button>`;
   openModal(`
     <h2>${escHtml(pkg.title || pkg.name)}</h2>
@@ -585,8 +585,22 @@ function openJarFullById(id) {
 }
 
 function openSymbianPackage(id) {
-  closeModal();
-  window.open('./symbian/index.html#' + encodeURIComponent(id), '_blank', 'noopener');
+  if (!self.crossOriginIsolated) {
+    tryLaunchSymbian();
+    return;
+  }
+  const hash = '#' + encodeURIComponent(id);
+  openModal(`
+    <h2>Open in EKA2L1</h2>
+    <div class="hint-box">
+      Choose <strong>In-Screen</strong> to run inside the Nokia 6600 display with the phone keypad &amp; joystick, or <strong>Fullscreen</strong> for easier ROM/SIS setup.
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-secondary" onclick="closeModal();window.open('./symbian/index.html${hash}','_blank','noopener')">Fullscreen</button>
+      <button class="btn-primary" onclick="launchSymbianInScreen('${escHtml(id)}')">In-Screen</button>
+    </div>
+  `);
 }
 
 async function tryLaunchSymbian() {
@@ -618,19 +632,19 @@ async function tryLaunchSymbian() {
     <h2>Symbian S60v2 (EKA2L1 WASM)</h2>
     <div class="hint-box">
       <strong>Cross-Origin Isolated ✓</strong> — <code>SharedArrayBuffer</code> is active!<br/><br/>
-      Bring your own legally dumped Nokia 6600 (<code>NHL-10</code>) ROM/RPKG &amp; <code>.sis</code> / <code>.blz</code> files (stored locally in IndexedDB). Fullscreen is recommended for importing ROMs &amp; managing apps.
+      Bring your own legally dumped Nokia 6600 (<code>NHL-10</code>) ROM/RPKG &amp; <code>.sis</code> / <code>.blz</code> files (stored locally in IndexedDB). Choose <strong>In-Screen</strong> to use the Nokia 6600 keypad &amp; joystick.
     </div>
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal()">Cancel</button>
-      <button class="btn-secondary" onclick="launchSymbianInScreen()">In-Screen</button>
-      <button class="btn-primary" onclick="closeModal();window.open('./symbian/index.html','_blank','noopener')">Fullscreen</button>
+      <button class="btn-secondary" onclick="closeModal();window.open('./symbian/index.html','_blank','noopener')">Fullscreen</button>
+      <button class="btn-primary" onclick="launchSymbianInScreen()">In-Screen</button>
     </div>
   `);
 }
 
-async function launchSymbianInScreen() {
+async function launchSymbianInScreen(pkgId) {
   closeModal();
-  const ok = await N6600Runtimes.launchSymbian();
+  const ok = await N6600Runtimes.launchSymbian(pkgId);
   if (ok) setTopStatus('Symbian EKA2L1');
 }
 
@@ -1738,7 +1752,7 @@ function render(now) {
     } else if (state.screen === 'ir') {
       drawInfoCard(th, 'Infrared', ['IrDA hardware is not', 'available on modern', 'iPhones or Macs.']);
     } else if (state.screen === 'connmgr') {
-      drawInfoCard(th, 'Conn. mgr.', [`Status: ${navigator.onLine ? 'Online' : 'Offline'}`, 'SW Cache: v10 (COI)', `Isolated: ${self.crossOriginIsolated ? 'YES' : 'Reload'}`]);
+      drawInfoCard(th, 'Conn. mgr.', [`Status: ${navigator.onLine ? 'Online' : 'Offline'}`, 'SW Cache: v12 (COI)', `Isolated: ${self.crossOriginIsolated ? 'YES' : 'Reload'}`]);
     } else if (state.screen === 'sync') {
       drawInfoCard(th, 'Sync', ['Local offline backup', 'available in Options →', 'Backup JSON.']);
     } else if (state.screen === 'services') {
