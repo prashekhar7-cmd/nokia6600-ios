@@ -580,25 +580,47 @@ function openJarFullById(id) {
 
 async function tryLaunchSymbian() {
   if (typeof N6600Runtimes === 'undefined') return;
-  const ok = await N6600Runtimes.launchSymbian();
-  if (ok) {
-    closeModal();
-    setTopStatus('Symbian EKA2L1');
-  } else {
+  const ok = await N6600Runtimes.checkSymbianAvailable();
+  if (!ok) {
     openModal(`
-      <h2>EKA2L1 WASM Not Bundled Yet</h2>
+      <h2>EKA2L1 WASM Unavailable</h2>
+      <div class="hint-box">Could not reach <code>./symbian/index.html</code>. Make sure you're online or cached offline.</div>
+      <div class="modal-actions"><button class="btn-primary" onclick="closeModal()">Got it</button></div>
+    `);
+    return;
+  }
+  if (!self.crossOriginIsolated) {
+    openModal(`
+      <h2>Symbian S60v2 (EKA2L1 WASM)</h2>
       <div class="hint-box">
-        Real Symbian OS 7.0s (<code>.SIS</code> / <code>NHL-10</code> ROM) runs in-browser via <strong>zixing131/EKA2L1-WEB</strong>.<br/><br/>
-        To build it on free GitHub Actions:<br/>
-        1. Open repo <strong>Actions → Build EKA2L1 Symbian WASM</strong><br/>
-        2. Click <strong>Run workflow</strong> (~15 min)<br/>
-        3. Unzip the artifact into <code>web/symbian/</code> and push to deploy!
+        The built <strong>EKA2L1-WEB</strong> Symbian core is ready! It needs <code>SharedArrayBuffer</code> (COOP/COEP headers injected by our Service Worker).<br/><br/>
+        Tap <strong>Reload Once</strong> to activate isolation, then open <strong>Symbian S60v2</strong> again.
       </div>
       <div class="modal-actions">
-        <button class="btn-primary" onclick="closeModal()">Got it</button>
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="location.reload()">Reload Once</button>
       </div>
     `);
+    return;
   }
+  openModal(`
+    <h2>Symbian S60v2 (EKA2L1 WASM)</h2>
+    <div class="hint-box">
+      <strong>Cross-Origin Isolated ✓</strong> — <code>SharedArrayBuffer</code> is active!<br/><br/>
+      Bring your own legally dumped Nokia 6600 (<code>NHL-10</code>) ROM/RPKG &amp; <code>.sis</code> / <code>.blz</code> files (stored locally in IndexedDB). Fullscreen is recommended for importing ROMs &amp; managing apps.
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-secondary" onclick="launchSymbianInScreen()">In-Screen</button>
+      <button class="btn-primary" onclick="closeModal();window.open('./symbian/index.html','_blank','noopener')">Fullscreen</button>
+    </div>
+  `);
+}
+
+async function launchSymbianInScreen() {
+  closeModal();
+  const ok = await N6600Runtimes.launchSymbian();
+  if (ok) setTopStatus('Symbian EKA2L1');
 }
 
 function stopRuntime() {
@@ -1705,7 +1727,7 @@ function render(now) {
     } else if (state.screen === 'ir') {
       drawInfoCard(th, 'Infrared', ['IrDA hardware is not', 'available on modern', 'iPhones or Macs.']);
     } else if (state.screen === 'connmgr') {
-      drawInfoCard(th, 'Conn. mgr.', [`Status: ${navigator.onLine ? 'Online' : 'Offline'}`, 'SW Cache: v9 Ready', 'Storage: IndexedDB']);
+      drawInfoCard(th, 'Conn. mgr.', [`Status: ${navigator.onLine ? 'Online' : 'Offline'}`, 'SW Cache: v10 (COI)', `Isolated: ${self.crossOriginIsolated ? 'YES' : 'Reload'}`]);
     } else if (state.screen === 'sync') {
       drawInfoCard(th, 'Sync', ['Local offline backup', 'available in Options →', 'Backup JSON.']);
     } else if (state.screen === 'services') {
