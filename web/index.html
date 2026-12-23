@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Nokia 6600" />
 
-  <link rel="stylesheet" href="./style.css?v=4" />
+  <link rel="stylesheet" href="./style.css?v=5" />
 </head>
 <body>
   <div class="app-root">
@@ -330,10 +330,10 @@
           </g>
         </svg>
 
-        <!-- Pixel-Aligned Real 176×208 TFT LCD Canvas inside the SVG black screen frame -->
+        <!-- Pixel-Aligned Razor-Sharp 3× HiDPI (528×624 for 176×208 logical) TFT LCD -->
         <div class="lcd-slot">
-          <canvas id="lcd" width="176" height="208"></canvas>
-          <div id="lcdGrid" class="lcd-grid-overlay active"></div>
+          <canvas id="lcd" width="528" height="624"></canvas>
+          <div id="lcdGrid" class="lcd-grid-overlay"></div>
           <div class="lcd-sheen"></div>
         </div>
 
@@ -346,7 +346,7 @@
   </div>
 
   <!-- Hidden file input for .jar / .jad / .sis / .app / .blz / ROM dumps -->
-  <input id="fileInput" type="file" multiple accept=".jar,.jad,.sis,.app,.blz,.rom,.rpkg,.bin,.zip,.7z" class="hidden-media" />
+  <input id="fileInput" type="file" multiple accept=".jar,.jad,.sis,.sisx,.app,.blz,.rom,.rpkg,.bin,.zip,.7z" class="hidden-media" />
   <!-- Hidden video for live getUserMedia camera bridge -->
   <video id="camVideo" class="hidden-media" playsinline muted autoplay></video>
   <!-- Hidden audio player for Voice Recorder playback -->
@@ -357,12 +357,13 @@
     <div id="modalCard" class="modal-card"></div>
   </div>
 
-  <script src="./storage.js?v=4"></script>
-  <script src="./app.js?v=4"></script>
+  <script src="./storage.js?v=5"></script>
+  <script src="./pkg-parser.js?v=5"></script>
+  <script src="./app.js?v=5"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js?v=4').then((reg) => reg.update()).catch(() => {});
+        navigator.serviceWorker.register('./sw.js?v=5').then((reg) => reg.update()).catch(() => {});
       });
     }
   </script>
