@@ -1,0 +1,52 @@
+name: Nokia6600
+options:
+  bundleIdPrefix: com.local.nokia6600
+  deploymentTarget:
+    iOS: "16.0"
+  xcodeVersion: "16.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: NO
+    CODE_SIGNING_ALLOWED: NO
+    CODE_SIGNING_REQUIRED: NO
+    CLANG_CXX_LANGUAGE_STANDARD: "gnu++17"
+
+targets:
+  Nokia6600:
+    type: application
+    platform: iOS
+    sources:
+      - path: ios
+        excludes:
+          - "**/*.md"
+    info:
+      path: ios/Nokia6600App/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.local.nokia6600
+        PRODUCT_NAME: Nokia6600
+        SWIFT_OBJC_BRIDGING_HEADER: ios/Nokia6600App/Nokia6600-Bridging-Header.h
+        INFOPLIST_FILE: ios/Nokia6600App/Info.plist
+        ENABLE_BITCODE: NO
+        GCC_PREPROCESSOR_DEFINITIONS:
+          - "$(inherited)"
+          - "EKA2L1_ENABLED=$(EKA2L1_ENABLED)"
+        EKA2L1_ENABLED: "0"
+    frameworks:
+      - sdk: SwiftUI.framework
+      - sdk: UIKit.framework
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: AVFoundation.framework
+      - sdk: CoreHaptics.framework
+      - sdk: CoreMedia.framework
+      - sdk: CoreVideo.framework
+      - sdk: GameController.framework
+      - sdk: UniformTypeIdentifiers.framework

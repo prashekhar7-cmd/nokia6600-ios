@@ -1,0 +1,26 @@
+# Xcode & Build Artifacts
+build/
+DerivedData/
+*.xcodeproj/
+*.xcworkspace/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# User / macOS noise
+.DS_Store
+xcuserdata/
+*.xccheckout
+*.moved-aside
+
+# NEVER commit copyrighted firmware or game ROMs
+*.rom
+*.rpkg
+*.sis
+*.blz
+*.jar
+*.jad
+ROMs/
+Drives/
+Packages/
+Saves/

@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nokia 6600 — iPhone 13 Pro Max Prototype</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    /* Hardware Shell Palettes */
+    .shell-pearl {
+      --body-grad: linear-gradient(155deg, #f3efe7 0%, #dfd7cb 42%, #c9c0b2 78%, #b3aa9c 100%);
+      --body-rim: #8f877b;
+      --body-inner: #2a2d34;
+      --bezel-silver: linear-gradient(180deg, #f6f4ef 0%, #d4d0c7 55%, #b5afa4 100%);
+      --key-bg: linear-gradient(180deg, #fbfaf6 0%, #e5dfd5 100%);
+      --key-pressed: linear-gradient(180deg, #d4cdc0 0%, #c1b9aa 100%);
+      --key-text: #22252b;
+      --key-sub: #676c75;
+      --key-border: rgba(90, 84, 76, 0.35);
+      --brand-color: #2c3545;
+      --earpiece-bg: #1e2128;
+      --joy-ring: linear-gradient(145deg, #e9e4db, #a9a297);
+      --joy-cap: radial-gradient(circle at 32% 30%, #ffffff 0%, #d8d3ca 62%, #8e887e 100%);
+      --accent-soft: #295999;
+    }
+
+    .shell-graphite {
+      --body-grad: linear-gradient(155deg, #525761 0%, #3a3f48 45%, #272b33 82%, #1b1e24 100%);
+      --body-rim: #12151a;
+      --body-inner: #111318;
+      --bezel-silver: linear-gradient(180deg, #676d78 0%, #444a55 55%, #2b3038 100%);
+      --key-bg: linear-gradient(180deg, #4b5059 0%, #33373f 100%);
+      --key-pressed: linear-gradient(180deg, #272b32 0%, #1e2127 100%);
+      --key-text: #f0f2f5;
+      --key-sub: #9ea5b2;
+      --key-border: rgba(0, 0, 0, 0.45);
+      --brand-color: #d6dbe4;
+      --earpiece-bg: #0c0e12;
+      --joy-ring: linear-gradient(145deg, #686f7c, #272b33);
+      --joy-cap: radial-gradient(circle at 32% 30%, #8a92a1 0%, #474d58 65%, #1d2026 100%);
+      --accent-soft: #6ba5ff;
+    }
+
+    /* Authentic Nokia 6600 Egg Silhouette */
+    .nokia-body {
+      background: var(--body-grad);
+      border: 2px solid var(--body-rim);
+      border-radius: 56px 56px 76px 76px / 68px 68px 96px 96px;
+      box-shadow:
+        0 26px 50px rgba(0, 0, 0, 0.35),
+        inset 0 2px 6px rgba(255, 255, 255, 0.65),
+        inset 0 -8px 18px rgba(0, 0, 0, 0.22);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .screen-frame {
+      background: var(--bezel-silver);
+      border-radius: 22px 22px 16px 16px;
+      padding: 10px 10px 12px 10px;
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.55),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.28),
+        0 2px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    .lcd-bezel {
+      background: var(--body-inner);
+      border-radius: 8px;
+      padding: 4px;
+      position: relative;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    #lcd {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 176 / 208;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      border-radius: 3px;
+      background: #0d1626;
+    }
+
+    .lcd-grid-overlay {
+      position: absolute;
+      inset: 4px;
+      pointer-events: none;
+      border-radius: 3px;
+      background-image:
+        linear-gradient(rgba(0, 0, 0, 0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.12) 1px, transparent 1px);
+      background-size: 3px 3px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .lcd-grid-overlay.active { opacity: 1; }
+
+    .lcd-sheen {
+      position: absolute;
+      inset: 4px;
+      border-radius: 3px;
+      pointer-events: none;
+      background: linear-gradient(128deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.03) 34%, transparent 35%);
+    }
+
+    /* Tactile Keys */
+    .nkey {
+      background: var(--key-bg);
+      color: var(--key-text);
+      border: 1px solid var(--key-border);
+      box-shadow:
+        0 2px 3px rgba(0, 0, 0, 0.2),
+        inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+      transition: transform 0.05s ease, box-shadow 0.05s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      touch-action: manipulation;
+    }
+
+    .nkey:active, .nkey.pressed {
+      background: var(--key-pressed);
+      transform: translateY(1.5px) scale(0.985);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .nkey-sub {
+      color: var(--key-sub);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    /* 5-Way Joystick */
+    .joy-well {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--joy-ring);
+      box-shadow:
+        inset 0 3px 6px rgba(0, 0, 0, 0.35),
+        0 2px 4px rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .joy-cap {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--joy-cap);
+      box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.35),
+        inset 0 1px 3px rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.22);
+      transition: transform 0.08s ease;
+      pointer-events: none;
+    }
+
+    .joy-arrow {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(0, 0, 0, 0.38);
+      font-size: 9px;
+      pointer-events: none;
+    }
+    .shell-graphite .joy-arrow { color: rgba(255, 255, 255, 0.45); }
+
+    /* Phone-frame mode indicator (optional iPhone 13 Pro Max silhouette) */
+    .iphone-bezel {
+      border: 6px solid #1b1d22;
+      border-radius: 48px;
+      padding: 0;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255,255,255,0.12);
+      position: relative;
+      overflow: hidden;
+    }
+    .iphone-notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 148px;
+      height: 22px;
+      background: #1b1d22;
+      border-radius: 0 0 16px 16px;
+      z-index: 30;
+    }
+    .home-bar {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.45);
+      z-index: 30;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-4 py-6 flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
+
+    <!-- LEFT: Interactive Nokia 6600 (inside iPhone 13 Pro Max 428×926 proportioned frame) -->
+    <div class="flex flex-col items-center gap-3">
+      <div id="deviceWrapper" class="iphone-bezel bg-gradient-to-b from-[#171920] to-[#0f1116] p-3 pt-7 pb-6">
+        <div class="iphone-notch"></div>
+        <div class="home-bar"></div>
+
+        <!-- Authentic Nokia 6600 Egg Body -->
+        <div id="nokiaShell" class="nokia-body shell-pearl w-[346px] px-5 pt-4 pb-6 flex flex-col items-center gap-3">
+
+          <!-- Earpiece & Branding -->
+          <div class="w-full flex flex-col items-center gap-1.5">
+            <div class="w-16 h-2 rounded-full" style="background: var(--earpiece-bg); box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);"></div>
+            <div class="text-[11px] font-bold tracking-[0.28em] uppercase" style="color: var(--brand-color);">NOKIA</div>
+          </div>
+
+          <!-- Silver Screen Surround + 176×208 TFT LCD -->
+          <div class="screen-frame w-full">
+            <div class="lcd-bezel">
+              <canvas id="lcd" width="176" height="208"></canvas>
+              <div id="lcdGrid" class="lcd-grid-overlay active"></div>
+              <div class="lcd-sheen"></div>
+            </div>
+          </div>
+
+          <!-- Soft Keys + Call/End + Menu/Edit/C + 5-Way Joystick -->
+          <div class="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-0.5">
+            <!-- Left Cluster -->
+            <div class="flex flex-col gap-2">
+              <button data-key="SOFT1" class="nkey h-8 rounded-full text-[11px] font-bold tracking-wide">─</button>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button data-key="MENU" class="nkey h-9 rounded-lg text-[13px] font-bold" title="Menu (M)">⌘</button>
+                <button data-key="CALL" class="nkey h-9 rounded-lg text-[12px] font-bold" style="color:#1b8f4c;" title="Call">✆</button>
+              </div>
+              <button data-key="EDIT" class="nkey h-7 rounded-lg text-[11px] font-semibold" title="Edit / Pencil">✎</button>
+            </div>
+
+            <!-- Center 5-Way Joystick -->
+            <div class="flex flex-col items-center justify-center px-1">
+              <div id="joystick" class="joy-well" title="Tap or drag joystick (Arrow keys + Enter)">
+                <div class="joy-arrow" style="top:1px;left:50%;transform:translateX(-50%);">▲</div>
+                <div class="joy-arrow" style="bottom:1px;left:50%;transform:translateX(-50%);">▼</div>
+                <div class="joy-arrow" style="left:1px;top:50%;transform:translateY(-50%);">◀</div>
+                <div class="joy-arrow" style="right:1px;top:50%;transform:translateY(-50%);">▶</div>
+                <div id="joyCap" class="joy-cap"></div>
+              </div>
+            </div>
+
+            <!-- Right Cluster -->
+            <div class="flex flex-col gap-2">
+              <button data-key="SOFT2" class="nkey h-8 rounded-full text-[11px] font-bold tracking-wide">─</button>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button data-key="END" class="nkey h-9 rounded-lg text-[12px] font-bold" style="color:#c93535;" title="End / Home (Esc)">✕</button>
+                <button data-key="CLEAR" class="nkey h-9 rounded-lg text-[12px] font-bold" title="Clear (Backspace)">C</button>
+              </div>
+              <button data-key="CAM" class="nkey h-7 rounded-lg text-[10px] font-bold tracking-wide" title="Quick Camera">CAM</button>
+            </div>
+          </div>
+
+          <!-- Classic 4×3 Numeric Keypad -->
+          <div class="w-full grid grid-cols-3 gap-x-2 gap-y-2 pt-1">
+            <button data-key="1" class="nkey h-11 rounded-[14px]"><span class="text-[15px] font-bold">1</span><span class="nkey-sub">oo</span></button>
+            <button data-key="2" class="nkey h-11 rounded-[14px]"><span class="text-[15px] font-bold">2</span><span class="nkey-sub">ABC</span></button>
+            <button data-key="3" class="nkey h-11 rounded-[14px]"><span class="text-[15px] font-bold">3</span><span class="nkey-sub">DEF</span></button>
+
+            <button data-key="4" class="nkey h-11 rounded-[14px]"><span class="text-[15px] font-bold">4</span><span class="nkey-sub">GHI</span></button>
+            <button data-key="5" class="nkey h-11 rounded-[14px]"><span class="text-[15px] font-bold">5</span><span class="nkey-sub">JKL</span></button>
+            <button data-key="6" class="nkey h-11 rounded-[14px]"><span class="text-[15px] font-bold">6</span><span class="nkey-sub">MNO</span></button>
+
+            <button data-key="7" class="nkey h-11 rounded-[14px]"><span class="text-[15px] font-bold">7</span><span class="nkey-sub">PQRS</span></button>
+            <button data-key="8" class="nkey h-11 rounded-[14px]"><span class="text-[15px] font-bold">8</span><span class="nkey-sub">TUV</span></button>
+            <button data-key="9" class="nkey h-11 rounded-[14px]"><span class="text-[15px] font-bold">9</span><span class="nkey-sub">WXYZ</span></button>
+
+            <button data-key="STAR" class="nkey h-11 rounded-[14px]"><span class="text-[17px] font-bold">*</span><span class="nkey-sub">+</span></button>
+            <button data-key="0" class="nkey h-11 rounded-[14px]"><span class="text-[15px] font-bold">0</span><span class="nkey-sub">␣</span></button>
+            <button data-key="HASH" class="nkey h-11 rounded-[14px]"><span class="text-[15px] font-bold">#</span><span class="nkey-sub">⇧</span></button>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-xs text-[var(--muted-foreground)] text-center">
+        Keyboard: <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">Arrows</kbd> move ·
+        <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">Enter</kbd> select ·
+        <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">M</kbd> Menu ·
+        <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">Esc</kbd> Home ·
+        <kbd class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] font-mono">0–9</kbd> keypad
+      </p>
+    </div>
+
+    <!-- RIGHT: Controls & iPhone 13 Pro Max Engineering Inspector -->
+    <div class="w-full max-w-sm flex flex-col gap-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div>
+          <h1 class="text-base font-semibold text-[var(--foreground)]">Nokia 6600 (NHL-10) Prototype</h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            Interactive Phase 1A UX &amp; layout prototype built for <strong>iPhone 13 Pro Max</strong> before native SwiftUI / Metal / EKA2L1 integration.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-2.5">
+            <div class="text-[var(--muted-foreground)]">LCD Native</div>
+            <div class="font-mono font-semibold text-[var(--foreground)] mt-0.5">176 × 208 px</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-2.5">
+            <div class="text-[var(--muted-foreground)]">iPhone 13 PM Scale</div>
+            <div class="font-mono font-semibold text-[var(--foreground)] mt-0.5">6× exact (1056×1248)</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-2.5">
+            <div class="text-[var(--muted-foreground)]">Active Screen</div>
+            <div id="statScreen" class="font-mono font-semibold text-[var(--foreground)] mt-0.5">Boot</div>
+          </div>
+          <div class="bg-[var(--background)] border border-[var(--card-border)] rounded-lg p-2.5">
+            <div class="text-[var(--muted-foreground)]">Last Scan Code</div>
+            <div id="statKey" class="font-mono font-semibold text-[var(--foreground)] mt-0.5">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Quick Jump</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="openApp('home')" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition">Standby Home</button>
+          <button onclick="openApp('menu')" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition">S60v2 Menu</button>
+          <button onclick="openApp('snake')" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Play Snake EX</button>
+          <button onclick="openApp('camera')" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition">Camera View</button>
+          <button onclick="openApp('calc')" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition">Calculator</button>
+          <button onclick="triggerBoot()" class="px-3 py-2 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:border-[var(--primary)] transition">Replay Boot</button>
+        </div>
+      </div>
+
+      <!-- Hardware & Display Settings -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Shell &amp; Display</div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-[var(--foreground)]">Hardware Shell</span>
+          <div class="flex gap-1.5">
+            <button id="btnPearl" onclick="setShell('pearl')" class="px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Pearl</button>
+            <button id="btnGraphite" onclick="setShell('graphite')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium">Graphite</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-[var(--foreground)]">S60 Theme</span>
+          <div class="flex gap-1.5">
+            <button id="btnThemeBlue" onclick="setS60Theme('blue')" class="px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Nokia Blue</button>
+            <button id="btnThemeEmerald" onclick="setS60Theme('emerald')" class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium">Forest</button>
+          </div>
+        </div>
+        <label class="flex items-center justify-between text-xs cursor-pointer">
+          <span class="text-[var(--foreground)]">TFT LCD Pixel Grid</span>
+          <input id="chkGrid" type="checkbox" checked onchange="toggleGrid(this.checked)" class="accent-[var(--primary)]" />
+        </label>
+        <label class="flex items-center justify-between text-xs cursor-pointer">
+          <span class="text-[var(--foreground)]">Keypad &amp; Retro Sound</span>
+          <input id="chkSound" type="checkbox" checked onchange="state.sound = this.checked" class="accent-[var(--primary)]" />
+        </label>
+      </div>
+
+      <!-- What Maps to Native iOS -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1.5 text-xs text-[var(--muted-foreground)]">
+        <div class="font-semibold text-[var(--foreground)]">Native iOS Mapping</div>
+        <p>• This <span class="font-mono">176×208</span> canvas → <strong>Metal RGB565 texture</strong> (exact 6× scale).</p>
+        <p>• Buttons &amp; joystick → <strong>CoreHaptics</strong> + Symbian <span class="font-mono">EStdKey*</span> scan codes.</p>
+        <p>• Built-in apps &amp; <span class="font-mono">.sis/.blz</span> → <strong>EKA2L1</strong> (<span class="font-mono">dyncom</span> JIT-less core).</p>
+        <p>• <span class="font-mono">.jar/.jad</span> games → <strong>J2ME MIDP 2.0</strong> core (Phase 3).</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Web Audio Retro Synthesizer ----------
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!state.sound) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, dur, type = 'triangle', gainPeak = 0.06, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function playClick() { playTone(1250, 0.028, 'sine', 0.035); }
+    function playBootChime() {
+      const notes = [659, 587, 370, 415, 554, 494, 294, 330, 494, 440, 277, 330, 440];
+      const durs  = [0.11,0.11,0.22,0.22,0.11,0.11,0.22,0.22,0.11,0.11,0.22,0.22,0.42];
+      let t = 0.05;
+      notes.forEach((f, i) => {
+        playTone(f, durs[i] * 0.95, 'triangle', 0.05, t);
+        t += durs[i] * 0.95;
+      });
+    }
+    function playShutter() { playTone(480, 0.05, 'square', 0.04); playTone(240, 0.08, 'sawtooth', 0.035, 0.05); }
+
+    // ---------- Canvas & Themes ----------
+    const canvas = document.getElementById('lcd');
+    const ctx = canvas.getContext('2d');
+    const W = 176, H = 208;
+
+    const S60_THEMES = {
+      blue: {
+        bgTop: '#dceaff', bgBot: '#94baf0', header: '#1b4a8f', headerText: '#ffffff',
+        accent: '#184b96', accentLight: '#d3e5ff', softBar: '#204f96', softText: '#ffffff',
+        ink: '#10213a', muted: '#4e678a', card: '#f4f8ff', line: '#9eb8db'
+      },
+      emerald: {
+        bgTop: '#dff5ea', bgBot: '#8bc9a8', header: '#16603e', headerText: '#ffffff',
+        accent: '#145c3a', accentLight: '#cef0dc', softBar: '#1b6743', softText: '#ffffff',
+        ink: '#0e2d1e', muted: '#406f58', card: '#f2fbf6', line: '#8ec0a6'
+      }
+    };
+
+    const SCAN_CODES = {
+      SOFT1: 'EStdKeyDevice0', SOFT2: 'EStdKeyDevice1',
+      CALL: 'EStdKeyYes', END: 'EStdKeyNo',
+      MENU: 'EStdKeyApplication0', CLEAR: 'EStdKeyBackspace', EDIT: 'EStdKeyLeftShift',
+      UP: 'EStdKeyUpArrow', DOWN: 'EStdKeyDownArrow', LEFT: 'EStdKeyLeftArrow', RIGHT: 'EStdKeyRightArrow',
+      OK: 'EStdKeyDevice3', CAM: 'EStdKeyCamera',
+      '0':'EStdKeyNkp0','1':'EStdKeyNkp1','2':'EStdKeyNkp2','3':'EStdKeyNkp3','4':'EStdKeyNkp4',
+      '5':'EStdKeyNkp5','6':'EStdKeyNkp6','7':'EStdKeyNkp7','8':'EStdKeyNkp8','9':'EStdKeyNkp9',
+      STAR: 'EStdKeyNkpAsterisk', HASH: 'EStdKeyHash'
+    };
+
+    const MENU_ITEMS = [
+      { id: 'contacts', label: 'Contacts', color: '#2b70c9', icon: 'person' },
+      { id: 'messages', label: 'Messaging', color: '#e69b1e', icon: 'mail' },
+      { id: 'calendar', label: 'Calendar', color: '#cf3a3a', icon: 'cal' },
+      { id: 'camera',   label: 'Camera',   color: '#445063', icon: 'cam' },
+      { id: 'gallery',  label: 'Gallery',  color: '#259d8d', icon: 'pic' },
+      { id: 'snake',    label: 'Snake EX', color: '#288f3d', icon: 'snake' },
+      { id: 'calc',     label: 'Calc',     color: '#5a50a8', icon: 'calc' },
+      { id: 'clock',    label: 'Clock',    color: '#c95c26', icon: 'clock' },
+      { id: 'settings', label: 'Settings', color: '#5c6675', icon: 'gear' },
+    ];
+
+    const state = {
+      screen: 'boot',
+      bootStart: performance.now(),
+      bootChimePlayed: false,
+      s60Theme: 'blue',
+      sound: true,
+      menuIndex: 5, // highlight Snake EX by default for quick discovery
+      dialText: '',
+      callStatus: '',
+      contactIdx: 0,
+      msgIdx: 0,
+      msgOpen: false,
+      calcExpr: '0',
+      calcAcc: null,
+      calcOp: null,
+      calcReset: false,
+      camZoom: 1,
+      camFlash: 0,
+      photos: [],
+      galleryIdx: 0,
+      alarmOn: true,
+      settingsIdx: 0,
+      shell: 'pearl',
+      grid: true,
+      snake: null,
+      snakeHigh: Number(localStorage.getItem('n6600_snake_hi') || 0),
+    };
+
+    const CONTACTS = [
+      { name: 'Arjun Mehta', num: '+91 98201 44102' },
+      { name: 'Mom',         num: '+91 98110 77231' },
+      { name: 'Nokia Club',  num: '1800 103 6600' },
+      { name: 'Priya Nair',  num: '+91 97400 88219' },
+      { name: 'Sam (Gaming)',num: '+91 99002 15384' },
+    ];
+
+    const MESSAGES = [
+      { from: 'Arjun', time: '09:41', body: 'Got the new .SIS file for Snake EX! Sending via MMC?' },
+      { from: 'Nokia', time: 'Yesterday', body: 'Welcome to Nokia 6600. Symbian OS 7.0s S60v2 ready.' },
+      { from: 'Sam',   time: 'Mon', body: 'Check out this MIDP 2.0 jar game, runs super smooth!' },
+    ];
+
+    function initSnake() {
+      state.snake = {
+        cols: 16, rows: 14,
+        body: [{x:6,y:7},{x:5,y:7},{x:4,y:7}],
+        dir: {x:1,y:0}, nextDir: {x:1,y:0},
+        food: {x:11,y:7},
+        score: 0, alive: true, paused: false,
+        lastTick: performance.now(), speedMs: 145
+      };
+    }
+
+    function spawnFood(sn) {
+      while (true) {
+        const fx = Math.floor(Math.random() * sn.cols);
+        const fy = Math.floor(Math.random() * sn.rows);
+        if (!sn.body.some(s => s.x === fx && s.y === fy)) { sn.food = {x:fx,y:fy}; return; }
+      }
+    }
+
+    function updateInspector(keyName) {
+      const names = {
+        boot:'Boot Splash', home:'Standby Home', menu:'Main Menu (3×3)',
+        dialer:'Dialer', contacts:'Contacts', messages:'Messaging',
+        calendar:'Calendar', camera:'Camera (VGA)', gallery:'Gallery',
+        snake:'Snake EX', calc:'Calculator', clock:'Clock', settings:'Settings'
+      };
+      document.getElementById('statScreen').textContent = names[state.screen] || state.screen;
+      if (keyName) {
+        document.getElementById('statKey').textContent = SCAN_CODES[keyName] || keyName;
+      }
+    }
+
+    function openApp(id) {
+      state.screen = id;
+      state.msgOpen = false;
+      if (id === 'snake') initSnake();
+      if (id === 'home') { state.dialText = ''; state.callStatus = ''; }
+      updateInspector();
+    }
+
+    function triggerBoot() {
+      state.screen = 'boot';
+      state.bootStart = performance.now();
+      state.bootChimePlayed = false;
+      updateInspector();
+    }
+
+    function setShell(sh) {
+      state.shell = sh;
+      const el = document.getElementById('nokiaShell');
+      el.classList.toggle('shell-pearl', sh === 'pearl');
+      el.classList.toggle('shell-graphite', sh === 'graphite');
+      document.getElementById('btnPearl').className = sh === 'pearl'
+        ? 'px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+        : 'px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium';
+      document.getElementById('btnGraphite').className = sh === 'graphite'
+        ? 'px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+        : 'px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium';
+    }
+
+    function setS60Theme(th) {
+      state.s60Theme = th;
+      document.getElementById('btnThemeBlue').className = th === 'blue'
+        ? 'px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+        : 'px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium';
+      document.getElementById('btnThemeEmerald').className = th === 'emerald'
+        ? 'px-2.5 py-1 rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] font-medium'
+        : 'px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] font-medium';
+    }
+
+    function toggleGrid(on) {
+      state.grid = on;
+      document.getElementById('lcdGrid').classList.toggle('active', on);
+      document.getElementById('chkGrid').checked = on;
+    }
+
+    // ---------- Input Handling ----------
+    function handleKey(key) {
+      playClick();
+      updateInspector(key);
+
+      if (state.screen === 'boot') {
+        openApp('home');
+        return;
+      }
+
+      if (key === 'END') { openApp('home'); return; }
+      if (key === 'MENU') { openApp('menu'); return; }
+      if (key === 'CAM') { openApp('camera'); return; }
+
+      const digitMap = { '0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9', STAR:'*', HASH:'#' };
+
+      // HOME
+      if (state.screen === 'home') {
+        if (key === 'SOFT1' || key === 'OK') openApp('menu');
+        else if (key === 'SOFT2') openApp('contacts');
+        else if (key === 'UP') openApp('camera');
+        else if (key === 'DOWN') openApp('contacts');
+        else if (key === 'RIGHT') openApp('calendar');
+        else if (key === 'LEFT') openApp('messages');
+        else if (key === 'CALL') openApp('dialer');
+        else if (digitMap[key]) { state.dialText = digitMap[key]; state.callStatus = ''; state.screen = 'dialer'; updateInspector(); }
+        return;
+      }
+
+      // DIALER
+      if (state.screen === 'dialer') {
+        if (digitMap[key] && state.dialText.length < 16) state.dialText += digitMap[key];
+        else if (key === 'CLEAR') state.dialText = state.dialText.slice(0, -1);
+        else if (key === 'CALL' || key === 'OK') {
+          if (state.dialText) { state.callStatus = 'Calling (sim)…'; playTone(440, 0.25, 'sine', 0.04); }
+        } else if (key === 'SOFT2') openApp('home');
+        return;
+      }
+
+      // MENU 3x3
+      if (state.screen === 'menu') {
+        if (key === 'LEFT') state.menuIndex = (state.menuIndex + 8) % 9;
+        else if (key === 'RIGHT') state.menuIndex = (state.menuIndex + 1) % 9;
+        else if (key === 'UP') state.menuIndex = (state.menuIndex + 6) % 9;
+        else if (key === 'DOWN') state.menuIndex = (state.menuIndex + 3) % 9;
+        else if (key === 'OK' || key === 'SOFT1') openApp(MENU_ITEMS[state.menuIndex].id);
+        else if (key === 'SOFT2' || key === 'CLEAR') openApp('home');
+        else if (digitMap[key] && key >= '1' && key <= '9') {
+          state.menuIndex = Number(key) - 1;
+          openApp(MENU_ITEMS[state.menuIndex].id);
+        }
+        return;
+      }
+
+      // CONTACTS
+      if (state.screen === 'contacts') {
+        if (key === 'UP') state.contactIdx = (state.contactIdx + CONTACTS.length - 1) % CONTACTS.length;
+        else if (key === 'DOWN') state.contactIdx = (state.contactIdx + 1) % CONTACTS.length;
+        else if (key === 'CALL' || key === 'OK' || key === 'SOFT1') {
+          state.dialText = CONTACTS[state.contactIdx].num;
+          state.callStatus = 'Calling (sim)…';
+          state.screen = 'dialer';
+        } else if (key === 'SOFT2' || key === 'CLEAR') openApp('menu');
+        return;
+      }
+
+      // MESSAGES
+      if (state.screen === 'messages') {
+        if (!state.msgOpen) {
+          if (key === 'UP') state.msgIdx = (state.msgIdx + MESSAGES.length - 1) % MESSAGES.length;
+          else if (key === 'DOWN') state.msgIdx = (state.msgIdx + 1) % MESSAGES.length;
+          else if (key === 'OK' || key === 'SOFT1') state.msgOpen = true;
+          else if (key === 'SOFT2' || key === 'CLEAR') openApp('menu');
+        } else {
+          if (key === 'SOFT2' || key === 'CLEAR' || key === 'OK') state.msgOpen = false;
+        }
+        return;
+      }
+
+      // CALENDAR
+      if (state.screen === 'calendar') {
+        if (key === 'SOFT2' || key === 'CLEAR') openApp('menu');
+        return;
+      }
+
+      // CAMERA
+      if (state.screen === 'camera') {
+        if (key === 'UP' || key === '2') state.camZoom = Math.min(3, +(state.camZoom + 0.5).toFixed(1));
+        else if (key === 'DOWN' || key === '8') state.camZoom = Math.max(1, +(state.camZoom - 0.5).toFixed(1));
+        else if (key === 'OK' || key === 'SOFT1' || key === '5') {
+          playShutter();
+          state.camFlash = 1.0;
+          const now = new Date();
+          state.photos.unshift({
+            time: now.toTimeString().slice(0,8),
+            zoom: state.camZoom,
+            hue: (now.getSeconds() * 14 + state.photos.length * 47) % 360
+          });
+          if (state.photos.length > 12) state.photos.pop();
+        } else if (key === 'SOFT2' || key === 'CLEAR') openApp('menu');
+        else if (key === 'RIGHT') openApp('gallery');
+        return;
+      }
+
+      // GALLERY
+      if (state.screen === 'gallery') {
+        if (state.photos.length > 0) {
+          if (key === 'LEFT' || key === 'UP') state.galleryIdx = (state.galleryIdx + state.photos.length - 1) % state.photos.length;
+          else if (key === 'RIGHT' || key === 'DOWN') state.galleryIdx = (state.galleryIdx + 1) % state.photos.length;
+        }
+        if (key === 'SOFT1') openApp('camera');
+        else if (key === 'SOFT2' || key === 'CLEAR') openApp('menu');
+        return;
+      }
+
+      // SNAKE EX
+      if (state.screen === 'snake') {
+        const sn = state.snake;
+        if (key === 'SOFT2' || key === 'CLEAR') { openApp('menu'); return; }
+        if (!sn.alive) {
+          if (key === 'OK' || key === 'SOFT1' || key === '5') initSnake();
+          return;
+        }
+        if (key === 'SOFT1') { sn.paused = !sn.paused; return; }
+        const want = (dx, dy) => {
+          if (sn.dir.x !== -dx && sn.dir.y !== -dy) sn.nextDir = {x:dx,y:dy};
+        };
+        if (key === 'UP' || key === '2') want(0, -1);
+        else if (key === 'DOWN' || key === '8') want(0, 1);
+        else if (key === 'LEFT' || key === '4') want(-1, 0);
+        else if (key === 'RIGHT' || key === '6') want(1, 0);
+        return;
+      }
+
+      // CALCULATOR
+      if (state.screen === 'calc') {
+        if (key === 'SOFT2') { openApp('menu'); return; }
+        if (key === 'CLEAR') { state.calcExpr = '0'; state.calcAcc = null; state.calcOp = null; return; }
+        if (key >= '0' && key <= '9') {
+          if (state.calcExpr === '0' || state.calcReset) { state.calcExpr = key; state.calcReset = false; }
+          else if (state.calcExpr.length < 10) state.calcExpr += key;
+        } else if (key === 'STAR') {
+          if (!state.calcExpr.includes('.')) state.calcExpr += '.';
+        } else if (key === 'UP' || key === 'DOWN' || key === 'LEFT' || key === 'RIGHT') {
+          const ops = { UP:'+', DOWN:'-', LEFT:'×', RIGHT:'÷' };
+          state.calcAcc = parseFloat(state.calcExpr);
+          state.calcOp = ops[key];
+          state.calcReset = true;
+        } else if (key === 'OK' || key === 'SOFT1' || key === 'HASH') {
+          if (state.calcOp && state.calcAcc !== null) {
+            const b = parseFloat(state.calcExpr);
+            let res = b;
+            if (state.calcOp === '+') res = state.calcAcc + b;
+            else if (state.calcOp === '-') res = state.calcAcc - b;
+            else if (state.calcOp === '×') res = state.calcAcc * b;
+            else if (state.calcOp === '÷') res = b === 0 ? 0 : state.calcAcc / b;
+            state.calcExpr = String(Number(res.toFixed(6))).slice(0, 10);
+            state.calcOp = null; state.calcAcc = null; state.calcReset = true;
+          }
+        }
+        return;
+      }
+
+      // CLOCK
+      if (state.screen === 'clock') {
+        if (key === 'OK' || key === 'SOFT1') state.alarmOn = !state.alarmOn;
+        else if (key === 'SOFT2' || key === 'CLEAR') openApp('menu');
+        return;
+      }
+
+      // SETTINGS
+      if (state.screen === 'settings') {
+        if (key === 'UP') state.settingsIdx = (state.settingsIdx + 3) % 4;
+        else if (key === 'DOWN') state.settingsIdx = (state.settingsIdx + 1) % 4;
+        else if (key === 'OK' || key === 'SOFT1' || key === 'LEFT' || key === 'RIGHT') {
+          if (state.settingsIdx === 0) setShell(state.shell === 'pearl' ? 'graphite' : 'pearl');
+          else if (state.settingsIdx === 1) setS60Theme(state.s60Theme === 'blue' ? 'emerald' : 'blue');
+          else if (state.settingsIdx === 2) toggleGrid(!state.grid);
+          else if (state.settingsIdx === 3) {
+            state.sound = !state.sound;
+            document.getElementById('chkSound').checked = state.sound;
+          }
+        } else if (key === 'SOFT2' || key === 'CLEAR') openApp('menu');
+      }
+    }
+
+    // Bind button clicks
+    document.querySelectorAll('[data-key]').forEach(btn => {
+      btn.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        btn.classList.add('pressed');
+        handleKey(btn.dataset.key);
+      });
+      const release = () => btn.classList.remove('pressed');
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointerleave', release);
+      btn.addEventListener('pointercancel', release);
+    });
+
+    // Bind draggable / clickable 5-Way Joystick
+    const joy = document.getElementById('joystick');
+    const joyCap = document.getElementById('joyCap');
+    let joyActive = false, joyLastDir = null, joyMoved = false;
+
+    function joyFromEvent(e) {
+      const r = joy.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const dist = Math.hypot(dx, dy);
+      const max = 14;
+      const clamp = dist > max ? max / dist : 1;
+      joyCap.style.transform = `translate(${dx * clamp}px, ${dy * clamp}px)`;
+
+      if (dist > 11) {
+        joyMoved = true;
+        const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'RIGHT' : 'LEFT') : (dy > 0 ? 'DOWN' : 'UP');
+        if (dir !== joyLastDir) {
+          joyLastDir = dir;
+          handleKey(dir);
+        }
+      }
+    }
+
+    joy.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      joy.setPointerCapture(e.pointerId);
+      joyActive = true; joyLastDir = null; joyMoved = false;
+      joyFromEvent(e);
+    });
+    joy.addEventListener('pointermove', e => { if (joyActive) joyFromEvent(e); });
+    const joyEnd = () => {
+      if (!joyActive) return;
+      joyActive = false;
+      joyCap.style.transform = 'translate(0,0)';
+      if (!joyMoved) handleKey('OK');
+      joyLastDir = null;
+    };
+    joy.addEventListener('pointerup', joyEnd);
+    joy.addEventListener('pointercancel', joyEnd);
+
+    // Physical Keyboard Mapping
+    window.addEventListener('keydown', e => {
+      const map = {
+        ArrowUp:'UP', ArrowDown:'DOWN', ArrowLeft:'LEFT', ArrowRight:'RIGHT',
+        Enter:'OK', ' ':'OK', Escape:'END', Backspace:'CLEAR',
+        m:'MENU', M:'MENU', '[':'SOFT1', ']':'SOFT2',
+        '*':'STAR', '#':'HASH'
+      };
+      if (map[e.key]) { e.preventDefault(); handleKey(map[e.key]); }
+      else if (/^[0-9]$/.test(e.key)) { e.preventDefault(); handleKey(e.key); }
+    });
+
+    // ---------- Pixel-Clean S60v2 Drawing Helpers ----------
+    function drawBg(th) {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, th.bgTop);
+      g.addColorStop(1, th.bgBot);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawStatusBar(th, title) {
+      // Top indicator bar (22px tall)
+      ctx.fillStyle = th.header;
+      ctx.fillRect(0, 0, W, 22);
+
+      // Signal bars (left)
+      for (let i = 0; i < 4; i++) {
+        const bh = 3 + i * 2;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(5 + i * 4, 16 - bh, 3, bh);
+      }
+
+      // Title / Clock
+      ctx.fillStyle = th.headerText;
+      ctx.font = 'bold 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(title, W / 2, 11);
+
+      // Battery (right)
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(W - 21, 7, 14, 8);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(W - 7, 9, 2, 4);
+      ctx.fillRect(W - 19, 9, 10, 4);
+    }
+
+    function drawSoftBar(th, left, right) {
+      ctx.fillStyle = th.softBar;
+      ctx.fillRect(0, H - 19, W, 19);
+      ctx.fillStyle = th.softText;
+      ctx.font = 'bold 10px system-ui, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText(left, 6, H - 9);
+      ctx.textAlign = 'right';
+      ctx.fillText(right, W - 6, H - 9);
+    }
+
+    function drawIcon(type, cx, cy, color) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.4;
+
+      // Badge
+      ctx.beginPath();
+      ctx.roundRect(-14, -14, 28, 28, 7);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fillRect(-12, -12, 24, 9);
+
+      ctx.fillStyle = '#ffffff';
+      if (type === 'person') {
+        ctx.beginPath(); ctx.arc(0, -4, 4.5, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 8, 7, Math.PI, 0); ctx.fill();
+      } else if (type === 'mail') {
+        ctx.strokeRect(-8, -5, 16, 10);
+        ctx.beginPath(); ctx.moveTo(-8, -5); ctx.lineTo(0, 1); ctx.lineTo(8, -5); ctx.stroke();
+      } else if (type === 'cal') {
+        ctx.fillRect(-7, -6, 14, 13);
+        ctx.fillStyle = color;
+        ctx.fillRect(-5, -2, 10, 7);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 7px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(new Date().getDate()), 0, 2);
+      } else if (type === 'cam') {
+        ctx.fillRect(-8, -4, 16, 10);
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(0, 1, 3.5, 0, Math.PI*2); ctx.fill();
+      } else if (type === 'pic') {
+        ctx.strokeRect(-8, -6, 16, 12);
+        ctx.beginPath(); ctx.moveTo(-6, 4); ctx.lineTo(-1, -1); ctx.lineTo(3, 2); ctx.lineTo(6, -2); ctx.lineTo(6, 4); ctx.closePath(); ctx.fill();
+      } else if (type === 'snake') {
+        ctx.fillRect(-7, -5, 10, 3);
+        ctx.fillRect(0, -5, 3, 8);
+        ctx.fillRect(-4, 0, 7, 3);
+        ctx.fillRect(-4, 0, 3, 6);
+        ctx.fillStyle = '#ffe066';
+        ctx.fillRect(5, 4, 3, 3);
+      } else if (type === 'calc') {
+        ctx.strokeRect(-6, -8, 12, 16);
+        ctx.fillRect(-4, -6, 8, 4);
+        ctx.fillRect(-4, 0, 3, 2); ctx.fillRect(1, 0, 3, 2);
+        ctx.fillRect(-4, 4, 3, 2); ctx.fillRect(1, 4, 3, 2);
+      } else if (type === 'clock') {
+        ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI*2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -4.5); ctx.moveTo(0, 0); ctx.lineTo(3.5, 1); ctx.stroke();
+      } else if (type === 'gear') {
+        ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI*2); ctx.stroke();
+        for (let a = 0; a < 8; a++) {
+          ctx.save(); ctx.rotate(a * Math.PI / 4); ctx.fillRect(-1.5, -8.5, 3, 3); ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+
+    // ---------- Screen Renderers ----------
+    function render(now) {
+      const th = S60_THEMES[state.s60Theme];
+      ctx.clearRect(0, 0, W, H);
+
+      if (state.screen === 'boot') {
+        const t = (now - state.bootStart) / 1000;
+        if (!state.bootChimePlayed && t > 0.25) {
+          state.bootChimePlayed = true;
+          // Note: browsers only unlock audio after user gesture; safe no-op until clicked.
+        }
+        ctx.fillStyle = '#0c162b';
+        ctx.fillRect(0, 0, W, H);
+        const alpha = Math.min(1, t * 2);
+        ctx.globalAlpha = alpha;
+        // Two stylized geometric hands meeting (homage without copying logo artwork)
+        ctx.fillStyle = '#7bb4ff';
+        ctx.fillRect(36 + Math.max(0, (1 - t) * -28), 86, 44, 6);
+        ctx.fillStyle = '#d7e8ff';
+        ctx.fillRect(96 - Math.max(0, (1 - t) * -28), 86, 44, 6);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 14px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('NOKIA 6600', W/2, 114);
+        ctx.font = '9px monospace';
+        ctx.fillStyle = '#8db4e8';
+        ctx.fillText('Symbian OS 7.0s · S60v2', W/2, 130);
+        // Progress bar
+        ctx.strokeStyle = '#4e78b0';
+        ctx.strokeRect(48, 146, 80, 6);
+        ctx.fillStyle = '#7bb4ff';
+        ctx.fillRect(50, 148, Math.min(76, t * 38), 2);
+        ctx.globalAlpha = 1;
+        if (t > 2.3) openApp('home');
+      }
+
+      else if (state.screen === 'home') {
+        const d = new Date();
+        const hhmm = d.toTimeString().slice(0,5);
+        const dateStr = d.toLocaleDateString('en-GB', { weekday:'short', day:'2-digit', month:'short' });
+
+        drawBg(th);
+        drawStatusBar(th, 'General');
+
+        // Soft decorative swoosh
+        ctx.fillStyle = 'rgba(255,255,255,0.32)';
+        ctx.beginPath();
+        ctx.ellipse(W/2, 140, 120, 65, -0.2, 0, Math.PI*2);
+        ctx.fill();
+
+        // Carrier badge
+        ctx.fillStyle = th.ink;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('AIRTEL · S60v2', W/2, 46);
+
+        // Big retro digital clock
+        ctx.fillStyle = th.accent;
+        ctx.font = 'bold 34px monospace';
+        ctx.fillText(hhmm, W/2, 86);
+
+        ctx.fillStyle = th.muted;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.fillText(dateStr, W/2, 110);
+
+        // Quick-status pills
+        ctx.fillStyle = th.card;
+        ctx.strokeStyle = th.line;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(18, 126, 140, 44, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = th.ink;
+        ctx.font = '9px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('▲ Camera   ▶ Calendar', 26, 142);
+        ctx.fillText('◀ Inbox    ▼ Contacts', 26, 157);
+
+        drawSoftBar(th, 'Menu', 'Names');
+      }
+
+      else if (state.screen === 'menu') {
+        drawBg(th);
+        drawStatusBar(th, 'Menu');
+
+        const startX = 10, startY = 30, cw = 52, ch = 50;
+        MENU_ITEMS.forEach((it, idx) => {
+          const col = idx % 3, row = Math.floor(idx / 3);
+          const x = startX + col * cw;
+          const y = startY + row * ch;
+          const sel = idx === state.menuIndex;
+
+          if (sel) {
+            ctx.fillStyle = th.accentLight;
+            ctx.strokeStyle = th.accent;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.roundRect(x + 2, y, cw - 4, ch - 3, 6); ctx.fill(); ctx.stroke();
+          }
+
+          drawIcon(it.icon, x + cw / 2, y + 20, it.color);
+          ctx.fillStyle = sel ? th.accent : th.ink;
+          ctx.font = sel ? 'bold 8.5px system-ui, sans-serif' : '8px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(it.label, x + cw / 2, y + 41);
+        });
+
+        drawSoftBar(th, 'Select', 'Back');
+      }
+
+      else if (state.screen === 'dialer') {
+        drawBg(th);
+        drawStatusBar(th, 'Telephone');
+        ctx.fillStyle = th.card;
+        ctx.strokeStyle = th.accent;
+        ctx.fillRect(10, 44, W - 20, 44);
+        ctx.strokeRect(10, 44, W - 20, 44);
+        ctx.fillStyle = th.ink;
+        ctx.font = 'bold 16px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(state.dialText || '_', W - 16, 70);
+        if (state.callStatus) {
+          ctx.fillStyle = '#146b38';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(state.callStatus, W/2, 118);
+          ctx.fillStyle = th.muted;
+          ctx.font = '9px system-ui, sans-serif';
+          ctx.fillText('(iOS blocks raw GSM; bridged to tel:)', W/2, 134);
+        }
+        drawSoftBar(th, 'Call', 'Clear');
+      }
+
+      else if (state.screen === 'contacts') {
+        drawBg(th);
+        drawStatusBar(th, 'Contacts');
+        CONTACTS.forEach((c, i) => {
+          const y = 28 + i * 30;
+          const sel = i === state.contactIdx;
+          if (sel) { ctx.fillStyle = th.accent; ctx.fillRect(4, y, W - 8, 26); }
+          ctx.fillStyle = sel ? '#ffffff' : th.ink;
+          ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText(c.name, 10, y + 10);
+          ctx.fillStyle = sel ? '#dceaff' : th.muted;
+          ctx.font = '8.5px monospace';
+          ctx.fillText(c.num, 10, y + 21);
+        });
+        drawSoftBar(th, 'Call', 'Back');
+      }
+
+      else if (state.screen === 'messages') {
+        drawBg(th);
+        if (!state.msgOpen) {
+          drawStatusBar(th, 'Inbox (3)');
+          MESSAGES.forEach((m, i) => {
+            const y = 30 + i * 44;
+            const sel = i === state.msgIdx;
+            ctx.fillStyle = sel ? th.accent : th.card;
+            ctx.fillRect(6, y, W - 12, 38);
+            ctx.strokeStyle = th.line; ctx.strokeRect(6, y, W - 12, 38);
+            ctx.fillStyle = sel ? '#fff' : th.ink;
+            ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText(m.from, 12, y + 12);
+            ctx.textAlign = 'right'; ctx.font = '8px monospace';
+            ctx.fillText(m.time, W - 12, y + 12);
+            ctx.textAlign = 'left'; ctx.font = '8.5px system-ui, sans-serif';
+            ctx.fillStyle = sel ? '#e3efff' : th.muted;
+            ctx.fillText(m.body.slice(0, 26) + '…', 12, y + 27);
+          });
+          drawSoftBar(th, 'Open', 'Back');
+        } else {
+          const m = MESSAGES[state.msgIdx];
+          drawStatusBar(th, m.from);
+          ctx.fillStyle = th.card; ctx.fillRect(8, 28, W - 16, 150);
+          ctx.fillStyle = th.ink; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'left';
+          wrapText(m.body, 14, 46, W - 28, 14);
+          drawSoftBar(th, 'Reply', 'Back');
+        }
+      }
+
+      else if (state.screen === 'calendar') {
+        const now = new Date();
+        const monthName = now.toLocaleString('en-GB', { month: 'long', year: 'numeric' });
+        const firstDay = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+        const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+        drawBg(th);
+        drawStatusBar(th, monthName);
+        ctx.fillStyle = th.muted; ctx.font = 'bold 8px monospace'; ctx.textAlign = 'center';
+        ['S','M','T','W','T','F','S'].forEach((d,i) => ctx.fillText(d, 16 + i*24, 34));
+        for (let d = 1; d <= daysInMonth; d++) {
+          const slot = firstDay + d - 1;
+          const col = slot % 7, row = Math.floor(slot / 7);
+          const x = 16 + col * 24, y = 52 + row * 22;
+          if (d === now.getDate()) {
+            ctx.fillStyle = th.accent;
+            ctx.fillRect(x - 9, y - 9, 18, 16);
+            ctx.fillStyle = '#ffffff';
+          } else {
+            ctx.fillStyle = th.ink;
+          }
+          ctx.font = d === now.getDate() ? 'bold 9.5px monospace' : '9px monospace';
+          ctx.fillText(String(d), x, y);
+        }
+        drawSoftBar(th, 'Today', 'Back');
+      }
+
+      else if (state.screen === 'camera') {
+        // Animated retro VGA viewfinder (stands in for AVFoundation bridge)
+        const sec = now / 1000;
+        const g = ctx.createLinearGradient(0, 22, 0, H - 19);
+        g.addColorStop(0, '#1e3c72');
+        g.addColorStop(0.55, '#5989b8');
+        g.addColorStop(0.56, '#2d5a3c');
+        g.addColorStop(1, '#1a3524');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        // Moving clouds & sun
+        ctx.fillStyle = 'rgba(255,244,190,0.9)';
+        ctx.beginPath(); ctx.arc(132, 62, 14 * state.camZoom * 0.7, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fillRect(((sec * 18) % 210) - 30, 48, 36, 10);
+        ctx.fillRect(((sec * 10 + 90) % 210) - 30, 74, 28, 8);
+
+        // Viewfinder reticle
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(58, 80, 60, 48);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px monospace'; ctx.textAlign = 'left';
+        ctx.fillText(`VGA ${state.camZoom.toFixed(1)}×`, 6, 34);
+        ctx.textAlign = 'right';
+        ctx.fillText(`SAVED:${state.photos.length}`, W - 6, 34);
+
+        if (state.camFlash > 0) {
+          ctx.fillStyle = `rgba(255,255,255,${state.camFlash})`;
+          ctx.fillRect(0, 0, W, H);
+          state.camFlash = Math.max(0, state.camFlash - 0.08);
+        }
+        drawStatusBar(th, 'Camera (Sim)');
+        drawSoftBar(th, 'Capture', 'Back');
+      }
+
+      else if (state.screen === 'gallery') {
+        drawBg(th);
+        drawStatusBar(th, `Gallery (${state.photos.length})`);
+        if (state.photos.length === 0) {
+          ctx.fillStyle = th.muted; ctx.font = '10px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('No photos yet.', W/2, 92);
+          ctx.fillText('Press Capture in Camera!', W/2, 108);
+        } else {
+          const p = state.photos[state.galleryIdx];
+          ctx.fillStyle = `hsl(${p.hue}, 45%, 42%)`;
+          ctx.fillRect(18, 36, W - 36, 112);
+          ctx.strokeStyle = '#fff'; ctx.strokeRect(18, 36, W - 36, 112);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+          ctx.fillText(`IMG_${String(state.galleryIdx + 1).padStart(3,'0')}.JPG`, W/2, 92);
+          ctx.font = '9px monospace';
+          ctx.fillText(`${p.time} · ${p.zoom}×`, W/2, 108);
+          ctx.fillStyle = th.ink; ctx.font = '9px system-ui, sans-serif';
+          ctx.fillText(`◄  ${state.galleryIdx + 1} / ${state.photos.length}  ►`, W/2, 166);
+        }
+        drawSoftBar(th, 'Camera', 'Back');
+      }
+
+      else if (state.screen === 'snake') {
+        const sn = state.snake;
+        // Classic retro greenish Snake EX LCD vibe
+        ctx.fillStyle = '#14331d';
+        ctx.fillRect(0, 0, W, H);
+
+        // Update tick
+        if (sn.alive && !sn.paused && now - sn.lastTick >= sn.speedMs) {
+          sn.lastTick = now;
+          sn.dir = sn.nextDir;
+          const head = {
+            x: (sn.body[0].x + sn.dir.x + sn.cols) % sn.cols,
+            y: (sn.body[0].y + sn.dir.y + sn.rows) % sn.rows
+          };
+          if (sn.body.some(s => s.x === head.x && s.y === head.y)) {
+            sn.alive = false;
+            playTone(150, 0.3, 'sawtooth', 0.06);
+          } else {
+            sn.body.unshift(head);
+            if (head.x === sn.food.x && head.y === sn.food.y) {
+              sn.score += 10;
+              sn.speedMs = Math.max(70, sn.speedMs - 4);
+              if (sn.score > state.snakeHigh) {
+                state.snakeHigh = sn.score;
+                localStorage.setItem('n6600_snake_hi', String(sn.score));
+              }
+              playTone(880, 0.07, 'square', 0.045);
+              spawnFood(sn);
+            } else {
+              sn.body.pop();
+            }
+          }
+        }
+
+        // Playfield frame
+        const ox = 8, oy = 32, cs = 10;
+        ctx.fillStyle = '#9ec47c';
+        ctx.fillRect(ox, oy, sn.cols * cs, sn.rows * cs);
+        ctx.strokeStyle = '#53733c';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(ox - 1, oy - 1, sn.cols * cs + 2, sn.rows * cs + 2);
+
+        // Food
+        ctx.fillStyle = '#a81c1c';
+        ctx.fillRect(ox + sn.food.x * cs + 2, oy + sn.food.y * cs + 2, cs - 4, cs - 4);
+
+        // Snake body
+        sn.body.forEach((seg, idx) => {
+          ctx.fillStyle = idx === 0 ? '#0d2612' : '#1e4d23';
+          ctx.fillRect(ox + seg.x * cs + 1, oy + seg.y * cs + 1, cs - 2, cs - 2);
+        });
+
+        drawStatusBar({ header:'#0c2413', headerText:'#d4ffb8' }, `SNAKE ${sn.score}  HI:${state.snakeHigh}`);
+        if (!sn.alive) {
+          ctx.fillStyle = 'rgba(0,0,0,0.68)';
+          ctx.fillRect(22, 74, W - 44, 54);
+          ctx.fillStyle = '#ffe066'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+          ctx.fillText('GAME OVER', W/2, 95);
+          ctx.fillStyle = '#ffffff'; ctx.font = '9px monospace';
+          ctx.fillText('Press OK to Retry', W/2, 114);
+        } else if (sn.paused) {
+          ctx.fillStyle = 'rgba(0,0,0,0.6)';
+          ctx.fillRect(38, 86, W - 76, 30);
+          ctx.fillStyle = '#ffffff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+          ctx.fillText('PAUSED', W/2, 102);
+        }
+        drawSoftBar({ softBar:'#0c2413', softText:'#d4ffb8' }, sn.alive ? (sn.paused ? 'Resume' : 'Pause') : 'Retry', 'Exit');
+      }
+
+      else if (state.screen === 'calc') {
+        drawBg(th);
+        drawStatusBar(th, 'Calculator');
+        ctx.fillStyle = th.card; ctx.strokeStyle = th.accent;
+        ctx.fillRect(10, 34, W - 20, 42); ctx.strokeRect(10, 34, W - 20, 42);
+        ctx.fillStyle = th.muted; ctx.font = '9px monospace'; ctx.textAlign = 'left';
+        ctx.fillText(state.calcAcc !== null ? `${state.calcAcc} ${state.calcOp}` : '', 16, 46);
+        ctx.fillStyle = th.ink; ctx.font = 'bold 18px monospace'; ctx.textAlign = 'right';
+        ctx.fillText(state.calcExpr, W - 16, 66);
+
+        ctx.fillStyle = th.muted; ctx.font = '9px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('Use Joystick for operators:', W/2, 98);
+        ctx.fillStyle = th.ink; ctx.font = 'bold 11px monospace';
+        ctx.fillText('▲ +   ▼ -', W/2, 116);
+        ctx.fillText('◀ ×   ▶ ÷', W/2, 134);
+        ctx.fillText('● =   * .   C clr', W/2, 152);
+        drawSoftBar(th, '=', 'Back');
+      }
+
+      else if (state.screen === 'clock') {
+        const d = new Date();
+        drawBg(th);
+        drawStatusBar(th, 'Clock');
+        // Analog face
+        const cx = W/2, cy = 84, r = 42;
+        ctx.fillStyle = th.card; ctx.strokeStyle = th.accent; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+        const sec = d.getSeconds(), min = d.getMinutes(), hr = d.getHours() % 12;
+        const hand = (ang, len, col, w) => {
+          ctx.strokeStyle = col; ctx.lineWidth = w;
+          ctx.beginPath(); ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(ang) * len, cy + Math.sin(ang) * len); ctx.stroke();
+        };
+        hand(((hr + min/60) / 12) * Math.PI * 2 - Math.PI/2, 22, th.ink, 3);
+        hand((min / 60) * Math.PI * 2 - Math.PI/2, 32, th.ink, 2);
+        hand((sec / 60) * Math.PI * 2 - Math.PI/2, 36, '#cf3a3a', 1.2);
+
+        ctx.fillStyle = th.accent; ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(d.toTimeString().slice(0,8), W/2, 146);
+        ctx.fillStyle = state.alarmOn ? '#146b38' : th.muted;
+        ctx.font = 'bold 9.5px system-ui, sans-serif';
+        ctx.fillText(`Alarm 07:00 · ${state.alarmOn ? 'ON' : 'OFF'}`, W/2, 166);
+        drawSoftBar(th, state.alarmOn ? 'Alarm Off' : 'Alarm On', 'Back');
+      }
+
+      else if (state.screen === 'settings') {
+        drawBg(th);
+        drawStatusBar(th, 'Settings');
+        const rows = [
+          ['Shell', state.shell === 'pearl' ? 'Pearl White' : 'Graphite'],
+          ['Theme', state.s60Theme === 'blue' ? 'Nokia Blue' : 'Forest'],
+          ['LCD Grid', state.grid ? 'ON' : 'OFF'],
+          ['Sound', state.sound ? 'ON' : 'OFF']
+        ];
+        rows.forEach(([k, v], i) => {
+          const y = 32 + i * 32;
+          const sel = i === state.settingsIdx;
+          if (sel) { ctx.fillStyle = th.accent; ctx.fillRect(6, y, W - 12, 26); }
+          ctx.fillStyle = sel ? '#ffffff' : th.ink;
+          ctx.font = 'bold 10px system-ui, sans-serif'; ctx.textAlign = 'left';
+          ctx.fillText(k, 12, y + 14);
+          ctx.textAlign = 'right'; ctx.font = '9.5px monospace';
+          ctx.fillText(v, W - 12, y + 14);
+        });
+        drawSoftBar(th, 'Change', 'Back');
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    function wrapText(text, x, y, maxW, lh) {
+      const words = text.split(' ');
+      let line = '';
+      for (const w of words) {
+        const test = line + w + ' ';
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line.trim(), x, y);
+          line = w + ' '; y += lh;
+        } else line = test;
+      }
+      ctx.fillText(line.trim(), x, y);
+    }
+
+    updateInspector();
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

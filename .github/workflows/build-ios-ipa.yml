@@ -1,0 +1,46 @@
+name: Build iOS IPA (Nokia 6600)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      enable_eka2l1:
+        description: "Link EKA2L1 Symbian core (Phase 2)"
+        required: false
+        default: "0"
+        type: choice
+        options:
+          - "0"
+          - "1"
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app (arm64)
+        env:
+          EKA2L1_ENABLED: ${{ github.event.inputs.enable_eka2l1 || '0' }}
+        run: |
+          chmod +x scripts/build_ios.sh
+          ./scripts/build_ios.sh
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nokia6600-unsigned-ipa
+          path: build/Nokia6600-unsigned.ipa
+          retention-days: 30
