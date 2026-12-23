@@ -58,7 +58,9 @@
 
     function setStatus(color, text) {
         document.getElementById('coreStatusDot').className = 'status-dot ' + (color || '');
-        document.getElementById('coreStatusText').textContent = text;
+        var el = document.getElementById('coreStatusText');
+        el.removeAttribute('data-i18n');
+        el.textContent = text;
     }
 
     function setDeviceStatusText(text) {
