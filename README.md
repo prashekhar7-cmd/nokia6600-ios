@@ -9,7 +9,7 @@ Native SwiftUI + Metal + Objective-C++ emulator shell designed to recreate the f
   - **Core A (`EKA2L1Bridge`)**: Symbian S60v2 / EKA1 (`NHL-10` ROM, `.sis`, `.app`, N-Gage `.blz`), JIT-less `dyncom` default + optional Dynarmic JIT toggle.
   - **Core B (`J2MEBridge`)**: Dedicated MIDP 2.0 / CLDC 1.1 runtime for `.jar` / `.jad` games.
 - **iOS Bridges**: `AVAudioEngine` low-latency audio, `AVFoundation` VGA camera bridge, Files app `C:`/`E:` MMC card storage, and `GameController` Bluetooth gamepad support.
-- **Automated macOS `.ipa` builds**: Push to GitHub → Actions runs XcodeGen + `xcodebuild` on `macos-15` → download `Nokia6600-unsigned.ipa` and sideload with **SideStore** or **AltStore**.
+- **Automated macOS `.ipa` builds**: Push to GitHub → Actions runs XcodeGen + `xcodebuild` on `macos-latest` → download `Nokia6600-unsigned.ipa` and sideload with **SideStore** or **AltStore**.
 
 ## Repository Layout
 - `prototype/index.html` — Interactive HTML5 prototype (Pearl/Graphite, S60v2 Menu, playable Snake EX, Camera, Calc, Clock, Settings)
