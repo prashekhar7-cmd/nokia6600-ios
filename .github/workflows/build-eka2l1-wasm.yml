@@ -27,7 +27,7 @@ jobs:
           submodules: recursive
 
       - name: Setup Emscripten SDK
-        uses: mymindstorm/setup-emsdk@v13
+        uses: mymindstorm/setup-emsdk@v16
         with:
           version: latest
 
@@ -53,8 +53,10 @@ jobs:
       - name: Package WASM output
         run: |
           mkdir -p symbian-wasm
-          cp -r eka2l1-web/build_wasm/bin/* symbian-wasm/ 2>/dev/null || true
-          cp -r eka2l1-web/src/emu/web/pages/* symbian-wasm/ 2>/dev/null || true
+          for f in eka2l1.js eka2l1.wasm eka2l1.html eka2l1.data eka2l1.worker.js eka2l1.js.mem; do
+            cp "eka2l1-web/build_wasm/bin/$f" symbian-wasm/ 2>/dev/null || true
+          done
+          cp eka2l1-web/src/emu/web/shell.html symbian-wasm/index.html 2>/dev/null || true
           ls -lh symbian-wasm/
 
       - name: Upload EKA2L1 WASM artifact
