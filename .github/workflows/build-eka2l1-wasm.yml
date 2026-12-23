@@ -47,6 +47,7 @@ jobs:
                   print(f"Patched {path}: added {inc}")
 
           ensure_include("src/emu/common/include/common/watcher.h", "#include <tuple>", "vector")
+          ensure_include("src/emu/common/include/common/container.h", "#pragma once", "type_traits")
           ensure_include("src/emu/cpu/src/12l1r/exclusive_monitor.cpp", "#include <cpu/12l1r/exclusive_monitor.h>", "algorithm")
           PY
 
@@ -55,7 +56,7 @@ jobs:
         run: |
           emcmake cmake -B build_wasm \
             -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_CXX_FLAGS="-include algorithm -include vector" \
+            -DCMAKE_CXX_FLAGS="-include algorithm -include vector -include type_traits -include limits -include memory -include cstdint -include array" \
             -DCI=ON \
             -DEKA2L1_BUILD_TOOLS=OFF \
             -DEKA2L1_BUILD_TESTS=OFF \
