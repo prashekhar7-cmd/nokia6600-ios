@@ -67,13 +67,18 @@ const N6600Runtimes = (() => {
     if (optBtn) optBtn.hidden = on;
   }
 
+  function jarScreen(pkg) {
+    const match = pkg.name.match(/(?:^|[^0-9])([0-9]{2,3})[xX]([0-9]{2,3})(?![0-9])/);
+    return match ? match[1] + "x" + match[2] : "176x208";
+  }
+
   async function launchJar(pkg) {
     if (pkg.blob) {
       await saveJarForRunner(pkg.name, pkg.title, pkg.vendor, pkg.blob);
     }
     const f = ensureFrame();
     if (!f) return false;
-    const url = `./j2me/main.html?jar=local:${encodeURIComponent(pkg.name)}&screen=176x208&keypad=0&platform=nokia&scale=99&embed=1`;
+    const url = `./j2me/main.html?jar=local:${encodeURIComponent(pkg.name)}&screen=${jarScreen(pkg)}&keypad=0&platform=nokia&scale=99&embed=1`;
     f.src = url;
     f.hidden = false;
     active = 'j2me';
@@ -83,7 +88,7 @@ const N6600Runtimes = (() => {
 
   function openJarFullscreen(pkg) {
     const go = () => {
-      window.open(`./j2me/main.html?jar=local:${encodeURIComponent(pkg.name)}&screen=176x208&platform=nokia`, '_blank', 'noopener');
+      window.open(`./j2me/main.html?jar=local:${encodeURIComponent(pkg.name)}&screen=${jarScreen(pkg)}&platform=nokia`, '_blank', 'noopener');
     };
     if (pkg.blob) saveJarForRunner(pkg.name, pkg.title, pkg.vendor, pkg.blob).then(go, go);
     else go();

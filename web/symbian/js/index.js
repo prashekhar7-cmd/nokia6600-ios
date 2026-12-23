@@ -551,12 +551,16 @@
     document.getElementById('sisInput').addEventListener('change', function () {
         var file = this.files[0];
         this.value = '';
+        installSis(file);
+    });
+
+    function installSis(file) {
         if (!file) return;
 
         setStatus('yellow', EKA2L1.t('status.installingNamed', { name: file.name }));
         var target = '/eka2l1/temp/' + file.name;
 
-        EKA2L1.writeFileToVFS(file, target)
+        return EKA2L1.writeFileToVFS(file, target)
             .then(function () {
                 return new Promise(function (resolve) { setTimeout(resolve, 60); });
             })
@@ -577,7 +581,48 @@
                 showError(EKA2L1.t('error.sisInstallFailed', { msg: err.message || err }));
                 EKA2L1.toast(err.message || EKA2L1.t('toast.installFailedSeeAbove'), 4000);
             });
-    });
+    }
+
+    async function showImport(id) {
+        const card = document.getElementById('importCard');
+        const label = document.getElementById('importName');
+        const action = document.getElementById('importAction');
+        card.hidden = false;
+        try {
+            const db = await N6600Storage.open();
+            const pkg = await new Promise((resolve, reject) => {
+                const req = db.transaction('packages').objectStore('packages').get(id);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+            if (!pkg || !pkg.blob) throw new Error('Package missing. Import it again in App mgr.');
+            const file = pkg.blob;
+            const firmware = /[.](rom|rpkg)$/i.test(file.name);
+            if (!firmware && !/[.]sisx?$/i.test(file.name)) throw new Error('Unsupported file.');
+            label.textContent = file.name + (pkg.type === 'SISX' ? ' · Requires a newer device than the 6600.' : '');
+            action.hidden = false;
+            action.textContent = firmware ? 'Use in device setup' : 'Install on current device';
+            action.onclick = async () => {
+                if (firmware) {
+                    const input = document.getElementById(/rpkg$/i.test(file.name) ? 'rpkgInput' : 'romInput');
+                    const transfer = new DataTransfer();
+                    transfer.items.add(file);
+                    input.files = transfer.files;
+                    input.dispatchEvent(new Event('change'));
+                    openDeviceSheet();
+                } else if (!deviceReady || !coreReady) {
+                    window.pickSis();
+                } else {
+                    action.disabled = true;
+                    try { await installSis(file); }
+                    finally { action.disabled = false; }
+                }
+            };
+        } catch (err) {
+            label.textContent = err.message;
+        }
+    }
+    if (location.hash.startsWith('#pkg_')) showImport(location.hash.slice(1));
 
     // ---- Java ME / MIDP 2.0 install -----------------------------------------
 

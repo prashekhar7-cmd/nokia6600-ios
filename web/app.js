@@ -224,11 +224,17 @@ async function loadData() {
     const recs = await N6600Storage.getAll('recordings');
     state.recordings = recs.reverse().map((r) => ({ ...r, blobUrl: r.blob ? URL.createObjectURL(r.blob) : '' }));
     state.packages = (await N6600Storage.getAll('packages')).reverse();
+    for (const pkg of state.packages) {
+      if (pkg.type === 'SIS' && pkg.blob && !pkg.compat?.includes('legacy SIS')) {
+        Object.assign(pkg, await N6600PkgParser.parsePackage(pkg.blob));
+        await N6600Storage.put('packages', pkg);
+      }
+    }
   } catch (err) {
     console.warn('N6600 loadData fallback:', err);
   }
   applyShellUI();
-  setTopStatus(`${state.profile} · ${state.packages.length} installed`);
+  setTopStatus(`${state.profile} · ${state.packages.length} imported`);
 }
 
 function applyShellUI() {
@@ -357,7 +363,8 @@ async function installPackageFiles(files) {
   }
   state.appMgrIdx = 0; state.fileIdx = 0;
   openApp('appmgr');
-  setTopStatus(`Installed ${files.length} pkg`);
+  setTopStatus(`Imported ${files.length} pkg`);
+  if (files.length === 1) openPackageInfoModal(state.packages[0]);
 }
 
 async function installSampleJar() {
@@ -531,19 +538,18 @@ async function saveNewNote() {
 function openPackageInfoModal(pkg) {
   const isJava = pkg.type === 'J2ME' && pkg.name.toLowerCase().endsWith('.jar');
   const isEka1 = pkg.type === 'SIS' && String(pkg.compat).includes('EKA1');
-  const isSymbian = ['SIS', 'SISX', 'APP', 'N-GAGE', 'ROM'].includes(pkg.type);
-  const note = isJava
-    ? '<strong>Live J2ME Runtime Ready!</strong> Play directly inside the Nokia 6600 screen using the curved keypad, soft keys, and chrome joystick (supports 2D, 3D M3G, MIDI/WAV/AMR &amp; saves).'
-    : isEka1
-      ? '<strong>Authentic Nokia 6600 EKA1 .SIS verified!</strong> Launches via the <code>EKA2L1-WEB</code> Symbian WASM core once built into <code>web/symbian/</code> via GitHub Actions.'
-      : isSymbian
-        ? 'Stored in virtual MMC (<code>E:\\Packages</code>). Requires <code>EKA2L1-WEB</code> WASM core for execution.'
-        : 'Stored in virtual MMC (<code>E:\\Packages</code>).';
+  const isSymbian = isEka1 || ['SISX', 'ROM'].includes(pkg.type);
+  const note = isJava ? 'Choose Play to use the phone keypad or Fullscreen for a larger view.'
+    : isEka1 ? 'Install on a compatible Symbian device in EKA2L1. Set up your own Nokia 6600 ROM first.'
+    : pkg.type === 'SISX' ? 'Requires a newer Symbian device and matching firmware. Incompatible with the Nokia 6600.'
+    : pkg.type === 'ROM' ? 'Open device setup to use this firmware file.'
+    : pkg.type === 'J2ME' ? 'A JAD is a descriptor. Import the matching JAR to play.'
+    : 'Stored locally. This file cannot be launched directly.';
   const actions = isJava
     ? `<button class="btn-secondary" onclick="openJarFullById('${escHtml(pkg.id)}')">Fullscreen</button>
        <button class="btn-primary" onclick="launchJarById('${escHtml(pkg.id)}')">▶ Play</button>`
     : isSymbian
-      ? `<button class="btn-primary" onclick="tryLaunchSymbian()">Launch S60v2</button>`
+      ? `<button class="btn-primary" onclick="openSymbianPackage('${pkg.id}')">Open in EKA2L1</button>`
       : `<button class="btn-primary" onclick="closeModal()">OK</button>`;
   openModal(`
     <h2>${escHtml(pkg.title || pkg.name)}</h2>
@@ -552,7 +558,7 @@ function openPackageInfoModal(pkg) {
       <strong>Type:</strong> ${escHtml(pkg.type)} · <strong>Size:</strong> ${formatBytes(pkg.size)}<br/>
       <strong>Compatibility:</strong> ${escHtml(pkg.compat || '—')}<br/>
       <strong>Info:</strong> ${escHtml(pkg.vendor || '—')} · ${escHtml(pkg.version || '—')}<br/>
-      ${pkg.uid ? `<strong>Symbian UID3:</strong> <code>${escHtml(pkg.uid)}</code><br/>` : ''}
+      ${pkg.uid ? `<strong>Package UID:</strong> <code>${escHtml(pkg.uid)}</code><br/>` : ''}
       <br/>${note}
     </div>
     <div class="modal-actions">
@@ -576,6 +582,11 @@ function openJarFullById(id) {
   if (!pkg || typeof N6600Runtimes === 'undefined') return;
   closeModal();
   N6600Runtimes.openJarFullscreen(pkg);
+}
+
+function openSymbianPackage(id) {
+  closeModal();
+  window.open('./symbian/index.html#' + encodeURIComponent(id), '_blank', 'noopener');
 }
 
 async function tryLaunchSymbian() {
@@ -625,7 +636,7 @@ async function launchSymbianInScreen() {
 
 function stopRuntime() {
   if (typeof N6600Runtimes !== 'undefined') N6600Runtimes.stop();
-  setTopStatus(`${state.profile} · ${state.packages.length} installed`);
+  setTopStatus(`${state.profile} · ${state.packages.length} imported`);
 }
 
 async function deletePackageById(id) {
@@ -1379,7 +1390,7 @@ function render(now) {
       ctx.fillText('▲ Camera       ▶ Calendar', 18, 132);
       ctx.fillText('◀ Messaging    ▼ Contacts', 18, 147);
       ctx.fillStyle = th.accent; ctx.font = 'bold 8px -apple-system, sans-serif';
-      ctx.fillText(`Installed: ${state.packages.length} pkg · Photos: ${state.gallery.length}`, 18, 162);
+      ctx.fillText(`Imported: ${state.packages.length} pkg · Photos: ${state.gallery.length}`, 18, 162);
       drawSoftBar(th, 'Menu', 'Names');
     }
 
@@ -1566,7 +1577,7 @@ function render(now) {
       drawBg(th); drawStatusBar(th, state.screen === 'appmgr' ? `App mgr. (${state.packages.length})` : `File mgr. (${state.packages.length})`);
       if (!state.packages.length) {
         ctx.fillStyle = th.muted; ctx.font = '9px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('No packages installed.', W / 2, 78);
+        ctx.fillText('No packages imported.', W / 2, 78);
         ctx.fillText('Press Install to add:', W / 2, 98);
         ctx.fillStyle = th.accent; ctx.font = 'bold 9.5px -apple-system, sans-serif';
         ctx.fillText('.JAR · .JAD · .SIS · .BLZ', W / 2, 114);

@@ -54,7 +54,8 @@
                 e.preventDefault();
             };
         };
-        IDBFS.dbs = {};
+        if (IDBFS.dbs instanceof Map) IDBFS.dbs.clear();
+        else IDBFS.dbs = {};
     }
 
     // SDL's Emscripten port creates the WebGL context with default attributes

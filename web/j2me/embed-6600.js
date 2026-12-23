@@ -10,6 +10,7 @@
         'body.embed-6600 #keypad { display:none!important; }',
         'body.embed-6600 #display-container { width:100vw!important; height:100vh!important; margin:0!important; padding:0!important; display:flex!important; align-items:center!important; justify-content:center!important; }',
         'body.embed-6600 #display { width:100vw!important; height:100vh!important; margin:0!important; border:0!important; box-shadow:none!important; }',
+        "body.embed-6600 .lc-host { width:100%!important; height:100%!important; }",
         'body.embed-6600 #canvas { width:100%!important; height:100%!important; object-fit:contain!important; image-rendering:pixelated!important; }',
         'body.embed-6600 #gear { opacity:0.35!important; transform:scale(0.75)!important; right:2px!important; top:2px!important; bottom:auto!important; }',
         'body.embed-6600 #gear:hover, body.embed-6600 #gear.on { opacity:1!important; }'

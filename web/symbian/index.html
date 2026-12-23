@@ -81,6 +81,10 @@
             <input type="text" id="gameSearch" placeholder="搜索程序" data-i18n-placeholder="search.placeholder" oninput="onGameSearchInput()">
         </div>
 
+        <div class="section-card" id="importCard" hidden style="padding:16px;overflow-wrap:anywhere">
+            <p id="importName"></p>
+            <button class="btn btn-primary" id="importAction" hidden></button>
+        </div>
         <!-- shown when no device is installed yet -->
         <div class="section-card" id="onboardCard" style="display:none">
             <div class="empty-state">
@@ -396,7 +400,8 @@
 <script src="js/build_id.js"></script>
 <script src="eka2l1.js"></script>
 <script src="js/boot.js"></script>
-<script src="js/index.js"></script>
+<script src="../storage.js?v=11"></script>
+<script src="js/index.js?v=11"></script>
 
 <!-- Root ../sw.js provides offline caching + COOP/COEP headers for SharedArrayBuffer -->
 </body>

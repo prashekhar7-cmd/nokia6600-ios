@@ -120,6 +120,7 @@ const N6600PkgParser = (() => {
     };
 
     try {
+      if (!['jar','jad','sis','sisx'].includes(ext)) return meta;
       const buf = await file.arrayBuffer();
       if (ext === 'jar') {
         const manifestBytes = await readZipEntryViaCD(buf, 'meta-inf/manifest.mf');
@@ -146,18 +147,30 @@ const N6600PkgParser = (() => {
         meta.compat = 'JAD Descriptor';
       } else if (ext === 'sis' || ext === 'sisx') {
         const view = new DataView(buf);
+        meta.compat = 'Unknown or incomplete SIS header';
+        meta.version = '—';
         if (buf.byteLength >= 36) {
           const uid1 = view.getUint32(0, true);
-          const uid2 = view.getUint32(4, true);
           const uid3 = view.getUint32(8, true);
-          meta.uid = '0x' + uid3.toString(16).toUpperCase().padStart(8, '0');
-          if (uid1 === 0x10000419) {
-            // Classic EKA1 Symbian OS 6/7/8 (Nokia 6600 S60v2!)
-            const numLangs = view.getUint16(18, true);
-            const numFiles = view.getUint16(20, true);
-            meta.version = `${numFiles} files`;
-            meta.compat = 'S60v1/v2 EKA1 (6600 OK)';
-            meta.vendor = `Langs: ${numLangs} · UID2 0x${uid2.toString(16).toUpperCase()}`;
+          const classic = uid3 === 0x10000419;
+          meta.uid = '0x' + (classic ? uid1 : uid3).toString(16).toUpperCase().padStart(8, '0');
+          if (classic && buf.byteLength >= 68) {
+            const langs = view.getUint16(18, true);
+            const files = view.getUint16(20, true);
+            const names = view.getUint32(64, true);
+            if (!langs || names < 68 || names + langs * 8 > buf.byteLength) return meta;
+            const length = view.getUint32(names, true);
+            const start = view.getUint32(names + langs * 4, true);
+            if (start + length > buf.byteLength) return meta;
+            if (length && length <= 512) {
+              const unicode = view.getUint16(36, true) & 1;
+              meta.title = new TextDecoder(unicode ? 'utf-16le' : 'windows-1252')
+                .decode(buf.slice(start, start + length)).trim() || baseName;
+            }
+            meta.type = 'SIS';
+            meta.version = view.getUint16(40, true) + '.' + String(view.getUint16(42, true)).padStart(2, '0');
+            meta.compat = 'EKA1 · legacy SIS (check device requirements)';
+            meta.vendor = files + ' files · ' + langs + ' language(s)';
           } else if (uid1 === 0x10201a7a) {
             // EKA2 SISX (S60v3/v5 — NOT compatible with Nokia 6600!)
             meta.compat = 'S60v3/v5 SISX (needs v3)';
