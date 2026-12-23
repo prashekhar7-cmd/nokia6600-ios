@@ -155,30 +155,42 @@ function playShutter() {
 
 // ---------- Persistence ----------
 async function loadData() {
-  await N6600Storage.seedIfEmpty();
-  state.shell = await N6600Storage.getKV('shell', 'pearl');
-  state.theme = await N6600Storage.getKV('theme', 'blue');
-  state.profile = await N6600Storage.getKV('profile', 'General');
-  state.grid = await N6600Storage.getKV('grid', true);
-  state.sound = await N6600Storage.getKV('sound', true);
-  state.alarmOn = await N6600Storage.getKV('alarmOn', true);
-  state.snakeHigh = await N6600Storage.getKV('snakeHigh', 0);
+  try {
+    await N6600Storage.seedIfEmpty();
+    const rawShell = await N6600Storage.getKV('shell', 'pearl');
+    const rawTheme = await N6600Storage.getKV('theme', 'blue');
+    const rawProfile = await N6600Storage.getKV('profile', 'General');
+    const rawGrid = await N6600Storage.getKV('grid', true);
+    const rawSound = await N6600Storage.getKV('sound', true);
+    const rawAlarm = await N6600Storage.getKV('alarmOn', true);
+    const rawHigh = await N6600Storage.getKV('snakeHigh', 0);
 
-  state.contacts = (await N6600Storage.getAll('contacts')).sort((a,b) => a.name.localeCompare(b.name));
-  state.messages = (await N6600Storage.getAll('messages')).reverse();
-  state.notes = (await N6600Storage.getAll('notes')).reverse();
-  const gal = await N6600Storage.getAll('gallery');
-  state.gallery = gal.reverse().map((p) => {
-    const img = new Image();
-    img.src = p.dataUrl;
-    return { ...p, _img: img };
-  });
-  const recs = await N6600Storage.getAll('recordings');
-  state.recordings = recs.reverse().map((r) => ({
-    ...r,
-    blobUrl: r.blob ? URL.createObjectURL(r.blob) : ''
-  }));
-  state.packages = (await N6600Storage.getAll('packages')).reverse();
+    state.shell = (rawShell === 'pearl' || rawShell === 'graphite') ? rawShell : 'pearl';
+    state.theme = S60_THEMES[rawTheme] ? rawTheme : 'blue';
+    state.profile = ['General', 'Silent', 'Vibrate'].includes(rawProfile) ? rawProfile : 'General';
+    state.grid = typeof rawGrid === 'boolean' ? rawGrid : true;
+    state.sound = typeof rawSound === 'boolean' ? rawSound : true;
+    state.alarmOn = typeof rawAlarm === 'boolean' ? rawAlarm : true;
+    state.snakeHigh = Number.isFinite(Number(rawHigh)) ? Number(rawHigh) : 0;
+
+    state.contacts = (await N6600Storage.getAll('contacts')).sort((a, b) => a.name.localeCompare(b.name));
+    state.messages = (await N6600Storage.getAll('messages')).reverse();
+    state.notes = (await N6600Storage.getAll('notes')).reverse();
+    const gal = await N6600Storage.getAll('gallery');
+    state.gallery = gal.reverse().map((p) => {
+      const img = new Image();
+      img.src = p.dataUrl;
+      return { ...p, _img: img };
+    });
+    const recs = await N6600Storage.getAll('recordings');
+    state.recordings = recs.reverse().map((r) => ({
+      ...r,
+      blobUrl: r.blob ? URL.createObjectURL(r.blob) : ''
+    }));
+    state.packages = (await N6600Storage.getAll('packages')).reverse();
+  } catch (err) {
+    console.warn('N6600 loadData fallback:', err);
+  }
 
   applyShellUI();
   setTopStatus(`${state.profile} · ${state.packages.length} pkg`);
@@ -1045,9 +1057,10 @@ function wrapText(text, x, y, maxW, lh, maxLines = 8) {
 
 // ---------- Main Render Loop ----------
 function render(now) {
-  pollGamepad();
-  const th = S60_THEMES[state.theme];
-  ctx.clearRect(0, 0, W, H);
+  try {
+    pollGamepad();
+    const th = S60_THEMES[state.theme] || S60_THEMES.blue;
+    ctx.clearRect(0, 0, W, H);
 
   if (state.screen === 'boot') {
     const t = (now - state.bootStart) / 1000;
@@ -1418,10 +1431,13 @@ function render(now) {
     });
     drawSoftBar(th, 'Change', 'Back');
   }
+  } catch (err) {
+    console.error('N6600 render error:', err);
+  }
 
   requestAnimationFrame(render);
 }
 
-loadData().then(() => {
-  requestAnimationFrame(render);
-});
+applyShellUI();
+requestAnimationFrame(render);
+loadData();
