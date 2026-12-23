@@ -38,12 +38,16 @@ jobs:
         working-directory: eka2l1-web
         run: |
           python3 - <<'PY'
-          p = "src/emu/common/include/common/watcher.h"
-          s = open(p).read()
-          if "#include <vector>" not in s:
-              s = s.replace("#include <tuple>", "#include <tuple>\n#include <vector>", 1)
-              open(p, "w").write(s)
-              print("Patched", p)
+          def ensure_include(path, anchor, header):
+              s = open(path).read()
+              inc = f"#include <{header}>"
+              if inc not in s:
+                  s = s.replace(anchor, f"{anchor}\n{inc}", 1)
+                  open(path, "w").write(s)
+                  print(f"Patched {path}: added {inc}")
+
+          ensure_include("src/emu/common/include/common/watcher.h", "#include <tuple>", "vector")
+          ensure_include("src/emu/cpu/src/12l1r/exclusive_monitor.cpp", "#include <cpu/12l1r/exclusive_monitor.h>", "algorithm")
           PY
 
       - name: Configure EKA2L1 WASM (dyncom interpreter + WASM JIT)
@@ -51,6 +55,7 @@ jobs:
         run: |
           emcmake cmake -B build_wasm \
             -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_FLAGS="-include algorithm -include vector" \
             -DCI=ON \
             -DEKA2L1_BUILD_TOOLS=OFF \
             -DEKA2L1_BUILD_TESTS=OFF \
