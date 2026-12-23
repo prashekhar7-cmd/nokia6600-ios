@@ -59,6 +59,56 @@ jobs:
               cs = cs.replace(old_op, new_op, 1)
               open(cp, "w").write(cs)
               print("Patched", cp, "iterator operator==/!=")
+
+          # Fix 1: Register RChunk::Bottom (0xB0) and RChunk::Top (0xB1) in Symbian 7.0s/8.0 (v80) and 8.1a (v81a) SVC tables
+          sp = "src/emu/kernel/src/svc.cpp"
+          ss = open(sp).read()
+          for anchor in [
+              "BRIDGE_REGISTER(0x8E, locked_dec_32),\n        BRIDGE_REGISTER(0xB8, user_svr_rom_root_dir_address),",
+          ]:
+              replacement = (
+                  "BRIDGE_REGISTER(0x8E, locked_dec_32),\n"
+                  "        BRIDGE_REGISTER(0xB0, chunk_bottom),\n"
+                  "        BRIDGE_REGISTER(0xB1, chunk_top),\n"
+                  "        BRIDGE_REGISTER(0xB8, user_svr_rom_root_dir_address),"
+              )
+              count = ss.count(anchor)
+              if count:
+                  ss = ss.replace(anchor, replacement)
+                  print(f"Patched {sp}: registered 0xB0 chunk_bottom & 0xB1 chunk_top in {count} SVC table(s)")
+              else:
+                  print(f"WARNING: anchor not found in {sp}")
+          open(sp, "w").write(ss)
+
+          # Fix 2: Classify S60 2.0/2.1 (Nokia 6600 NHL-10, 7610, 6620, etc.) as Symbian OS 7.0s (epoc7), not epoc80
+          swp = "src/emu/system/src/software.cpp"
+          sws = open(swp).read()
+          old_s60 = "        case 2:\n            if (minor < 8)\n                return epocver::epoc80;"
+          new_s60 = "        case 2:\n            if (minor < 6)\n                return epocver::epoc7;\n            else if (minor < 8)\n                return epocver::epoc80;"
+          if old_s60 in sws:
+              sws = sws.replace(old_s60, new_s60, 1)
+              open(swp, "w").write(sws)
+              print(f"Patched {swp}: S60 2.0/2.1 -> epoc7 (Symbian 7.0s)")
+          else:
+              print(f"WARNING: S60v2 anchor not found in {swp}")
+
+          # Fix 3: Harden SIS v1 installer (zero-init z_stream, empty file_infos guard, ! replacement position)
+          ip = "src/emu/package/src/sis_v1_installer.cpp"
+          ins = open(ip).read()
+          ins_new = ins.replace("z_stream stream;", "z_stream stream{};", 1)
+          ins_new = ins_new.replace(
+              "if (dest.find(u\"!\") != std::u16string::npos) {\n                dest.replace(0, 1, std::u16string(1, drive_to_char16(drive)));\n            }",
+              "auto bang_pos = dest.find(u\"!\");\n            if (bang_pos != std::u16string::npos) {\n                dest.replace(bang_pos, 1, std::u16string(1, drive_to_char16(drive)));\n            }",
+              1
+          )
+          ins_new = ins_new.replace(
+              "if ((file->file_type != 0) && (file->file_type != 2)) {\n                continue;\n            }",
+              "if (((file->file_type != 0) && (file->file_type != 2)) || file->file_infos.empty()) {\n                continue;\n            }",
+              1
+          )
+          if ins_new != ins:
+              open(ip, "w").write(ins_new)
+              print(f"Patched {ip}: z_stream init, bang_pos, file_infos guard")
           PY
 
       - name: Configure EKA2L1 WASM (dyncom interpreter + WASM JIT)
@@ -86,6 +136,23 @@ jobs:
           for f in eka2l1.js eka2l1.wasm eka2l1.html eka2l1.data eka2l1.worker.js eka2l1.js.mem; do
             cp "eka2l1-web/build_wasm/bin/$f" symbian-wasm/ 2>/dev/null || true
           done
+          python3 - <<'PY'
+          # Keep IDBFS properties exposed on modern Emscripten output
+          jp = "symbian-wasm/eka2l1.js"
+          js = open(jp).read()
+          needle = 'Module["FS"]=FS;'
+          export = 'Module["FS"]=FS;FS.filesystems={IDBFS};IDBFS.DB_VERSION=IDBFS_DB_VERSION;IDBFS.DB_STORE_NAME=IDBFS_DB_STORE_NAME;'
+          if needle in js and 'FS.filesystems={IDBFS}' not in js:
+              js = js.replace(needle, export, 1)
+              open(jp, "w").write(js)
+              print("Patched", jp, "with IDBFS exports")
+          bp = "symbian-wasm/js/boot.js"
+          bs = open(bp).read()
+          if "IDBFS.dbs = {};" in bs:
+              bs = bs.replace("IDBFS.dbs = {};", "if (IDBFS.dbs instanceof Map) IDBFS.dbs.clear();\n        else IDBFS.dbs = {};", 1)
+              open(bp, "w").write(bs)
+              print("Patched", bp, "for IDBFS Map compatibility")
+          PY
           echo "window.EKA2L1_BUILD_ID = '${{ github.run_id }}';" > symbian-wasm/js/build_id.js
           ls -lh symbian-wasm/
 
